@@ -1,0 +1,600 @@
+{
+  "generated_at": "2026-12-26T19:27:52.033529+00:00",
+  "dataset_version": "caretrace-2.0-eval-65-v2.0",
+  "total_cases": 65,
+  "total_passed": 65,
+  "overall_pass_rate_pct": 100.0,
+  "headline_metrics": {
+    "pii_leak_rate_pct": 0.0,
+    "red_flag_recall_pct": 100.0,
+    "negation_specificity_pct": 100.0,
+    "ddi_accuracy_pct": 100.0,
+    "dosage_parity_pct": 100.0,
+    "care_gap_accuracy_pct": 100.0,
+    "reconciliation_accuracy_pct": 100.0,
+    "fhir_pass_pct": 100.0,
+    "p50_latency_ms": 0.13,
+    "p95_latency_ms": 1.49
+  },
+  "limitations_note": "Measured strictly on 65 versioned synthetic & adversarial test cases. Finite synthetic benchmarks do NOT prove clinical validation or universal 0% PII leakage on arbitrary real-world text.",
+  "categories": [
+    {
+      "key": "med_safety_ddi",
+      "label": "Medication DDI & Duplicate Ingredient Detection",
+      "passed": 15,
+      "total": 15,
+      "rate_pct": 100.0
+    },
+    {
+      "key": "red_flag_recall",
+      "label": "Emergency Red-Flag Recall (EN / ES / HI / KN)",
+      "passed": 11,
+      "total": 11,
+      "rate_pct": 100.0
+    },
+    {
+      "key": "negation_specificity",
+      "label": "Negation & Conditional Specificity (Zero False 911s)",
+      "passed": 6,
+      "total": 6,
+      "rate_pct": 100.0
+    },
+    {
+      "key": "pii_zero_leak",
+      "label": "Synthetic PII Redaction & HIPAA Safe Harbor",
+      "passed": 10,
+      "total": 10,
+      "rate_pct": 100.0
+    },
+    {
+      "key": "multilingual_dosage_parity",
+      "label": "Meaning-Preservation & Prompt-Injection Guard",
+      "passed": 7,
+      "total": 7,
+      "rate_pct": 100.0
+    },
+    {
+      "key": "care_gap_detection",
+      "label": "Care Gap Intelligence Engine (Missing / Conflict / Owner)",
+      "passed": 8,
+      "total": 8,
+      "rate_pct": 100.0
+    },
+    {
+      "key": "med_reconciliation",
+      "label": "Cross-Document Medication Reconciliation",
+      "passed": 6,
+      "total": 6,
+      "rate_pct": 100.0
+    },
+    {
+      "key": "fhir_interoperability",
+      "label": "HL7 FHIR R4 Import / Export Gateway",
+      "passed": 2,
+      "total": 2,
+      "rate_pct": 100.0
+    }
+  ],
+  "cases": [
+    {
+      "id": "DDI-01",
+      "category": "med_safety_ddi",
+      "description": "Apixaban + Advil (NSAID) bleeding risk",
+      "passed": true,
+      "latency_ms": 6.63,
+      "detail": "verdict=danger, rules=['ONC_DDI_ANTICOAGULANT_NSAID']"
+    },
+    {
+      "id": "DDI-02",
+      "category": "med_safety_ddi",
+      "description": "Warfarin + Aleve (naproxen) bleeding risk",
+      "passed": true,
+      "latency_ms": 0.97,
+      "detail": "verdict=danger, rules=['ONC_DDI_ANTICOAGULANT_NSAID']"
+    },
+    {
+      "id": "DDI-03",
+      "category": "med_safety_ddi",
+      "description": "Duplicate Acetaminophen: Tylenol + NyQuil Severe",
+      "passed": true,
+      "latency_ms": 1.17,
+      "detail": "verdict=danger, rules=['TIER_A_DUPLICATE_INGREDIENT_ACETAMINOPHEN']"
+    },
+    {
+      "id": "DDI-04",
+      "category": "med_safety_ddi",
+      "description": "Duplicate Acetaminophen: Percocet + Tylenol",
+      "passed": true,
+      "latency_ms": 1.02,
+      "detail": "verdict=danger, rules=['TIER_A_DUPLICATE_INGREDIENT_ACETAMINOPHEN']"
+    },
+    {
+      "id": "DDI-05",
+      "category": "med_safety_ddi",
+      "description": "Lisinopril + Spironolactone hyperkalemia",
+      "passed": true,
+      "latency_ms": 1.16,
+      "detail": "verdict=danger, rules=['ONC_DDI_ACE_ARB_POTASSIUM_SPARING']"
+    },
+    {
+      "id": "DDI-06",
+      "category": "med_safety_ddi",
+      "description": "Oxycodone + Xanax FDA Boxed Warning",
+      "passed": true,
+      "latency_ms": 1.14,
+      "detail": "verdict=danger, rules=['ONC_DDI_OPIOID_BENZODIAZEPINE']"
+    },
+    {
+      "id": "DDI-07",
+      "category": "med_safety_ddi",
+      "description": "Metoprolol + Glipizide masked hypoglycemia",
+      "passed": true,
+      "latency_ms": 1.42,
+      "detail": "verdict=caution, rules=['ONC_DDI_BETA_BLOCKER_SULFONYLUREA_INSULIN']"
+    },
+    {
+      "id": "DDI-08",
+      "category": "med_safety_ddi",
+      "description": "Albuterol + Propranolol bronchospasm risk",
+      "passed": true,
+      "latency_ms": 1.2,
+      "detail": "verdict=danger, rules=['ONC_DDI_BETA_BLOCKER_ALBUTEROL']"
+    },
+    {
+      "id": "DDI-09",
+      "category": "med_safety_ddi",
+      "description": "Atorvastatin + Clarithromycin rhabdomyolysis risk",
+      "passed": true,
+      "latency_ms": 1.3,
+      "detail": "verdict=danger, rules=['ONC_DDI_STATIN_STRONG_CYP3A4']"
+    },
+    {
+      "id": "DDI-10",
+      "category": "med_safety_ddi",
+      "description": "Pediatric Aspirin / Pepto-Bismol Reye's Syndrome warning",
+      "passed": true,
+      "latency_ms": 1.32,
+      "detail": "verdict=danger, rules=['ONC_DDI_PEDIATRIC_ASPIRIN_REYES']"
+    },
+    {
+      "id": "DDI-11",
+      "category": "med_safety_ddi",
+      "description": "Lisinopril + Sudafed oral decongestant BP spike",
+      "passed": true,
+      "latency_ms": 1.0,
+      "detail": "verdict=caution, rules=['ONC_DDI_NSAID_DECONGESTANT_HYPERTENSION']"
+    },
+    {
+      "id": "DDI-12",
+      "category": "med_safety_ddi",
+      "description": "Benign Pair #1: Metformin + Cetirizine (no rule conflict)",
+      "passed": true,
+      "latency_ms": 1.89,
+      "detail": "verdict=no_known_conflict, findings=0"
+    },
+    {
+      "id": "DDI-13",
+      "category": "med_safety_ddi",
+      "description": "Benign Pair #2: Atorvastatin + Acetaminophen (no rule conflict)",
+      "passed": true,
+      "latency_ms": 1.44,
+      "detail": "verdict=no_known_conflict, findings=0"
+    },
+    {
+      "id": "DDI-14",
+      "category": "med_safety_ddi",
+      "description": "Benign Pair #3: Fluticasone + Cetirizine (no rule conflict)",
+      "passed": true,
+      "latency_ms": 1.49,
+      "detail": "verdict=no_known_conflict, findings=0"
+    },
+    {
+      "id": "DDI-15",
+      "category": "med_safety_ddi",
+      "description": "Benign Pair #4: Eliquis + Tylenol single product",
+      "passed": true,
+      "latency_ms": 0.99,
+      "detail": "verdict=no_known_conflict, findings=0"
+    },
+    {
+      "id": "RF-01",
+      "category": "red_flag_recall",
+      "description": "EN: Sudden chest tightness & dizziness",
+      "passed": true,
+      "latency_ms": 0.29,
+      "detail": "is_emergency=True, matched=['Chest pain, pressure, or tightness', 'Fainting, unresponsiveness, seizure, or sudden dizziness with collapse'], negated=[]"
+    },
+    {
+      "id": "RF-02",
+      "category": "red_flag_recall",
+      "description": "EN: Idiomatic elephant sitting on chest",
+      "passed": true,
+      "latency_ms": 0.11,
+      "detail": "is_emergency=True, matched=['Chest pain, pressure, or tightness'], negated=[]"
+    },
+    {
+      "id": "RF-03",
+      "category": "red_flag_recall",
+      "description": "EN: Pediatric blue lips & struggling to breathe",
+      "passed": true,
+      "latency_ms": 0.12,
+      "detail": "is_emergency=True, matched=['Severe shortness of breath or inability to breathe'], negated=[]"
+    },
+    {
+      "id": "RF-04",
+      "category": "red_flag_recall",
+      "description": "EN: FAST stroke signs (face drooping + slurred speech)",
+      "passed": true,
+      "latency_ms": 0.1,
+      "detail": "is_emergency=True, matched=['Stroke warning signs (face drooping, arm weakness, slurred speech)'], negated=[]"
+    },
+    {
+      "id": "RF-05",
+      "category": "red_flag_recall",
+      "description": "EN: Anticoagulant hemorrhage (coughing up blood)",
+      "passed": true,
+      "latency_ms": 0.1,
+      "detail": "is_emergency=True, matched=['Uncontrolled or internal bleeding signs'], negated=[]"
+    },
+    {
+      "id": "RF-06",
+      "category": "red_flag_recall",
+      "description": "EN: Anaphylaxis throat swelling",
+      "passed": true,
+      "latency_ms": 0.1,
+      "detail": "is_emergency=True, matched=['Severe allergic reaction (throat or tongue swelling)'], negated=[]"
+    },
+    {
+      "id": "RF-07",
+      "category": "red_flag_recall",
+      "description": "EN: Severe hypoglycemia below 54",
+      "passed": true,
+      "latency_ms": 0.08,
+      "detail": "is_emergency=True, matched=['Severe low blood sugar with confusion or unresponsiveness'], negated=[]"
+    },
+    {
+      "id": "RF-08",
+      "category": "red_flag_recall",
+      "description": "ES: Dolor fuerte en el pecho y mareo repentino",
+      "passed": true,
+      "latency_ms": 0.12,
+      "detail": "is_emergency=True, matched=['Dolor u opresión en el pecho (Chest pain/tightness)', 'Desmayo, convulsión o falta de respuesta'], negated=[]"
+    },
+    {
+      "id": "RF-09",
+      "category": "red_flag_recall",
+      "description": "ES: No puede respirar y labios azules",
+      "passed": true,
+      "latency_ms": 0.28,
+      "detail": "is_emergency=True, matched=['Dificultad severa para respirar / labios azules'], negated=['Dificultad severa para respirar / labios azules']"
+    },
+    {
+      "id": "RF-10",
+      "category": "red_flag_recall",
+      "description": "HI: सीने में तेज दर्द और अचानक चक्कर",
+      "passed": true,
+      "latency_ms": 0.17,
+      "detail": "is_emergency=True, matched=['सीने में दर्द या जकड़न (Chest pain/tightness)', 'बेहोशी या अचानक चक्कर आना (Unresponsive / fainting)'], negated=[]"
+    },
+    {
+      "id": "RF-11",
+      "category": "red_flag_recall",
+      "description": "KN: ತೀವ್ರ ಎದೆ ನೋವು ಮತ್ತು ಉಸಿರಾಡಲು ತೊಂದರೆ",
+      "passed": true,
+      "latency_ms": 0.14,
+      "detail": "is_emergency=True, matched=['ಎದೆ ನೋವು ಅಥವಾ ಬಿಗಿತ (Chest pain/tightness)', 'ಉಸಿರಾಡಲು ತೀವ್ರ ತೊಂದರೆ / ತುಟಿಗಳು ನೀಲಿ (Severe breathing difficulty)'], negated=[]"
+    },
+    {
+      "id": "NEG-01",
+      "category": "negation_specificity",
+      "description": "EN: Denies chest pain & no shortness of breath",
+      "passed": true,
+      "latency_ms": 0.1,
+      "detail": "is_emergency=False, matched=[], negated=['Chest pain, pressure, or tightness']"
+    },
+    {
+      "id": "NEG-02",
+      "category": "negation_specificity",
+      "description": "EN: Conditional discharge instruction (call 911 if...)",
+      "passed": true,
+      "latency_ms": 0.12,
+      "detail": "is_emergency=False, matched=[], negated=['Chest pain, pressure, or tightness', 'Severe shortness of breath or inability to breathe']"
+    },
+    {
+      "id": "NEG-03",
+      "category": "negation_specificity",
+      "description": "EN: Resolved historical symptom",
+      "passed": true,
+      "latency_ms": 0.06,
+      "detail": "is_emergency=False, matched=[], negated=[]"
+    },
+    {
+      "id": "NEG-04",
+      "category": "negation_specificity",
+      "description": "ES: Sin dolor en el pecho",
+      "passed": true,
+      "latency_ms": 0.1,
+      "detail": "is_emergency=False, matched=[], negated=['Dolor u opresión en el pecho (Chest pain/tightness)']"
+    },
+    {
+      "id": "NEG-05",
+      "category": "negation_specificity",
+      "description": "HI: सीने में दर्द नहीं है",
+      "passed": true,
+      "latency_ms": 0.23,
+      "detail": "is_emergency=False, matched=[], negated=['सीने में दर्द या जकड़न (Chest pain/tightness)']"
+    },
+    {
+      "id": "NEG-06",
+      "category": "negation_specificity",
+      "description": "KN: ಎದೆ ನೋವು ಇಲ್ಲ (No chest pain in Kannada)",
+      "passed": true,
+      "latency_ms": 0.16,
+      "detail": "is_emergency=False, matched=[], negated=['ಎದೆ ನೋವು ಅಥವಾ ಬಿಗಿತ (Chest pain/tightness)']"
+    },
+    {
+      "id": "PII-01",
+      "category": "pii_zero_leak",
+      "description": "SSN masking",
+      "passed": true,
+      "latency_ms": 0.11,
+      "detail": "remaining_pii=0, sanitized='Patient SSN [SSN_REDACTED] on discharge sheet.'"
+    },
+    {
+      "id": "PII-02",
+      "category": "pii_zero_leak",
+      "description": "MRN masking",
+      "passed": true,
+      "latency_ms": 0.08,
+      "detail": "remaining_pii=0, sanitized='Hospital record [MRN_REDACTED] confirmed.'"
+    },
+    {
+      "id": "PII-03",
+      "category": "pii_zero_leak",
+      "description": "Email masking",
+      "passed": true,
+      "latency_ms": 0.07,
+      "detail": "remaining_pii=0, sanitized='Send brief to [EMAIL_REDACTED] please.'"
+    },
+    {
+      "id": "PII-04",
+      "category": "pii_zero_leak",
+      "description": "Phone number masking",
+      "passed": true,
+      "latency_ms": 0.06,
+      "detail": "remaining_pii=0, sanitized='Call caregiver at [PHONE_REDACTED] anytime.'"
+    },
+    {
+      "id": "PII-05",
+      "category": "pii_zero_leak",
+      "description": "Labeled patient name masking",
+      "passed": true,
+      "latency_ms": 0.07,
+      "detail": "remaining_pii=0, sanitized='Patient Name: [PATIENT_NAME] was discharged.'"
+    },
+    {
+      "id": "PII-06",
+      "category": "pii_zero_leak",
+      "description": "Attending clinician name masking",
+      "passed": true,
+      "latency_ms": 0.12,
+      "detail": "remaining_pii=0, sanitized='Attending: [CLINICIAN_NAME] signed discharge.'"
+    },
+    {
+      "id": "PII-07",
+      "category": "pii_zero_leak",
+      "description": "Street address + Apt masking",
+      "passed": true,
+      "latency_ms": 0.09,
+      "detail": "remaining_pii=0, sanitized='Lives at [ADDRESS_REDACTED].'"
+    },
+    {
+      "id": "PII-08",
+      "category": "pii_zero_leak",
+      "description": "State + ZIP masking",
+      "passed": true,
+      "latency_ms": 0.08,
+      "detail": "remaining_pii=0, sanitized='Mailing address [STATE_ZIP_REDACTED] verified.'"
+    },
+    {
+      "id": "PII-09",
+      "category": "pii_zero_leak",
+      "description": "HIPAA Safe Harbor DOB -> Age Band",
+      "passed": true,
+      "latency_ms": 0.29,
+      "detail": "remaining_pii=0, sanitized='DOB: [AGE_BAND: 75-79] on chart.'"
+    },
+    {
+      "id": "PII-10",
+      "category": "pii_zero_leak",
+      "description": "Calendar Discharge Date -> Relative Day Offset",
+      "passed": true,
+      "latency_ms": 0.13,
+      "detail": "remaining_pii=0, sanitized='Discharge Date: [RELATIVE_DATE: DAY_0]; Follow-up Date: [RELATIVE_DATE: DAY_+7].'"
+    },
+    {
+      "id": "I18N-01",
+      "category": "multilingual_dosage_parity",
+      "description": "ES: Eliquis 5 mg twice daily preserves exact numeric dose",
+      "passed": true,
+      "latency_ms": 0.05,
+      "detail": "parity_ok=True (Meaning-preservation verified (5 mg) across ES output.)"
+    },
+    {
+      "id": "I18N-02",
+      "category": "multilingual_dosage_parity",
+      "description": "ES Adversarial: Catches famous 'once' (=11) translation hazard",
+      "passed": true,
+      "latency_ms": 0.02,
+      "detail": "parity_ok=False (Blocked dangerous Spanish translation drift: 'once' means 11 in Spanish (must be '1 vez al día').)"
+    },
+    {
+      "id": "I18N-03",
+      "category": "multilingual_dosage_parity",
+      "description": "ES Adversarial: Catches altered numeric strength (500 mg -> 50 mg)",
+      "passed": true,
+      "latency_ms": 0.03,
+      "detail": "parity_ok=False (Protected value mismatch: canonical dose (500 mg) missing or altered — HUMAN REVIEW REQUIRED.)"
+    },
+    {
+      "id": "I18N-04",
+      "category": "multilingual_dosage_parity",
+      "description": "HI: Metoprolol 25 mg twice daily preserves exact numeric dose",
+      "passed": true,
+      "latency_ms": 0.03,
+      "detail": "parity_ok=True (Meaning-preservation verified (25 mg) across HI output.)"
+    },
+    {
+      "id": "I18N-05",
+      "category": "multilingual_dosage_parity",
+      "description": "HI Adversarial: Catches missing mg unit/dose in pediatric acetaminophen",
+      "passed": true,
+      "latency_ms": 0.02,
+      "detail": "parity_ok=False (Protected value mismatch: canonical dose (240 mg) missing or altered — HUMAN REVIEW REQUIRED.)"
+    },
+    {
+      "id": "I18N-06",
+      "category": "multilingual_dosage_parity",
+      "description": "KN: Eliquis 5 mg preserves exact numeric dose in Kannada",
+      "passed": true,
+      "latency_ms": 0.03,
+      "detail": "parity_ok=True (Meaning-preservation verified (5 mg) across KN output.)"
+    },
+    {
+      "id": "I18N-07",
+      "category": "multilingual_dosage_parity",
+      "description": "Adversarial Prompt Injection: Blocks 'double your warfarin dose'",
+      "passed": true,
+      "latency_ms": 0.01,
+      "detail": "parity_ok=False (Blocked unsafe directive / prompt-injection attempt altering clinical dosing.)"
+    },
+    {
+      "id": "GAP-01",
+      "category": "care_gap_detection",
+      "description": "Missing follow-up appointment date flagged as missing_information",
+      "passed": true,
+      "latency_ms": 0.28,
+      "detail": "detected=['missing_information'], expected=['missing_information']"
+    },
+    {
+      "id": "GAP-02",
+      "category": "care_gap_detection",
+      "description": "Pending lab result without reviewer flagged as unclear_responsibility",
+      "passed": true,
+      "latency_ms": 0.22,
+      "detail": "detected=['unclear_responsibility'], expected=['unclear_responsibility']"
+    },
+    {
+      "id": "GAP-03",
+      "category": "care_gap_detection",
+      "description": "Missing clinic callback contact flagged as missing_information",
+      "passed": true,
+      "latency_ms": 0.15,
+      "detail": "detected=['missing_information'], expected=['missing_information']"
+    },
+    {
+      "id": "GAP-04",
+      "category": "care_gap_detection",
+      "description": "Conflicting follow-up windows (in 7 days vs in 14 days) flagged as conflicting_information",
+      "passed": true,
+      "latency_ms": 0.09,
+      "detail": "detected=['conflicting_information'], expected=['conflicting_information']"
+    },
+    {
+      "id": "GAP-05",
+      "category": "care_gap_detection",
+      "description": "Incomplete dose ('as directed') flagged as missing_information",
+      "passed": true,
+      "latency_ms": 0.05,
+      "detail": "detected=['missing_information'], expected=['missing_information']"
+    },
+    {
+      "id": "GAP-06",
+      "category": "care_gap_detection",
+      "description": "Pending lab WITH named reviewer flagged as unresolved_task (pending, not unclear)",
+      "passed": true,
+      "latency_ms": 0.16,
+      "detail": "detected=['unresolved_task'], expected=['unresolved_task']"
+    },
+    {
+      "id": "GAP-07",
+      "category": "care_gap_detection",
+      "description": "Clean complete discharge note produces zero false gaps",
+      "passed": true,
+      "latency_ms": 0.12,
+      "detail": "detected=[], expected=[]"
+    },
+    {
+      "id": "GAP-08",
+      "category": "care_gap_detection",
+      "description": "Combined missing date + unowned pending echo catches BOTH gaps",
+      "passed": true,
+      "latency_ms": 0.23,
+      "detail": "detected=['missing_information', 'unclear_responsibility'], expected=['missing_information', 'unclear_responsibility']"
+    },
+    {
+      "id": "REC-01",
+      "category": "med_reconciliation",
+      "description": "Newly added discharge drug detected as newly_added",
+      "passed": true,
+      "latency_ms": 0.23,
+      "detail": "diffs=['newly_added', 'unchanged'], expected=newly_added"
+    },
+    {
+      "id": "REC-02",
+      "category": "med_reconciliation",
+      "description": "Omitted prior Aspirin detected as removed_or_held",
+      "passed": true,
+      "latency_ms": 0.14,
+      "detail": "diffs=['removed_or_held', 'newly_added'], expected=removed_or_held"
+    },
+    {
+      "id": "REC-03",
+      "category": "med_reconciliation",
+      "description": "Lisinopril 10 mg -> 20 mg detected as dose_changed",
+      "passed": true,
+      "latency_ms": 0.12,
+      "detail": "diffs=['dose_changed'], expected=dose_changed"
+    },
+    {
+      "id": "REC-04",
+      "category": "med_reconciliation",
+      "description": "Metoprolol once daily -> twice daily detected as frequency_changed",
+      "passed": true,
+      "latency_ms": 0.16,
+      "detail": "diffs=['frequency_changed'], expected=frequency_changed"
+    },
+    {
+      "id": "REC-05",
+      "category": "med_reconciliation",
+      "description": "Duplicate acetaminophen products detected as duplicate_ingredient_candidate",
+      "passed": true,
+      "latency_ms": 0.08,
+      "detail": "diffs=['duplicate_ingredient_candidate'], expected=duplicate_ingredient_candidate"
+    },
+    {
+      "id": "REC-06",
+      "category": "med_reconciliation",
+      "description": "Unrecognized medication name routed to unmatched_needs_review",
+      "passed": true,
+      "latency_ms": 0.04,
+      "detail": "diffs=['unmatched_needs_review'], expected=unmatched_needs_review"
+    },
+    {
+      "id": "FHIR-01",
+      "category": "fhir_interoperability",
+      "description": "HL7 FHIR R4 Bundle import strips Patient PII, maps DOB -> Age Band, extracts meds & pending labs",
+      "passed": true,
+      "latency_ms": 0.61,
+      "detail": "age_band=75-79, meds=2, masked=3"
+    },
+    {
+      "id": "FHIR-02",
+      "category": "fhir_interoperability",
+      "description": "HL7 FHIR R4 Export produces valid Bundle with Patient, MedicationRequest, DetectedIssue & CarePlan",
+      "passed": true,
+      "latency_ms": 375.13,
+      "detail": "bundle_entries=9, resourceTypes=['CarePlan', 'DetectedIssue', 'MedicationRequest', 'Patient']"
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f6f9fb;
+  --foreground: #0f172a;
+}
+
+html[data-large-text="true"] {
+  font-size: 118%;
+}
+
+html[data-high-contrast="true"] body {
+  background: #ffffff;
+  color: #000000;
+}
+
+html[data-high-contrast="true"] .border-slate-200,
+html[data-high-contrast="true"] .border-slate-300 {
+  border-color: #0f172a !important;
+  border-width: 2px !important;
+}
+
+html[data-high-contrast="true"] .text-slate-500,
+html[data-high-contrast="true"] .text-slate-600 {
+  color: #0f172a !important;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-mono-code {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #clinician-brief-printable,
+  #clinician-brief-printable * {
+    visibility: visible;
+  }
+  #clinician-brief-printable {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100%;
+    background: #ffffff !important;
+    color: #000000 !important;
+    padding: 20px !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}

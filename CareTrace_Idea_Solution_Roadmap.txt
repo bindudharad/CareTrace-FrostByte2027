@@ -1,0 +1,377 @@
+================================================================================
+PROJECT: CareTrace (FROSTBYTE 2027 - Winter Healthcare AI Hackathon)
+PORTAL : https://frost-byte.devpost.com/  |  https://www.frostbytehacks.org/
+STATUS : PRE-KICKOFF PLANNING BLUEPRINT (ZERO CODE WRITTEN BEFORE JAN 2 KICKOFF)
+================================================================================
+
+IMPORTANT HACKATHON COMPLIANCE REMINDER
+--------------------------------------------------------------------------------
+- Hacking Window  : Jan 2, 2027, 10:00 AM PT (11:30 PM IST)
+                    to Jan 16, 2027, 11:45 PM PT (Jan 17, 1:15 PM IST)
+- Opening Ceremony: Jan 2, 2027, 9:00 AM PT (10:30 PM IST) -> Mystery Prompt Reveal
+- Rules Compliance: DO NOT create source code files or initialize the submission
+                    GitHub repository until AFTER Jan 2, 10:00 AM PT (11:30 PM IST).
+- Eligibility     : Grades 6-12 students worldwide (parent permission if <18).
+                    Every teammate MUST register on BOTH the Google Form and Devpost.
+- Data Safety     : 100% synthetic/public data ONLY. NEVER use real patient data.
+                    Explicitly label app as a student prototype, not medical advice.
+- Tiebreaker Edge : Ties on judge scores go to the team attending more live
+                    FROSTBYTE events (Opening Ceremony + Workshops). Attend live!
+
+
+================================================================================
+1. THE IDEA: CareTrace
+================================================================================
+
+One-Line Pitch:
+  CareTrace is a zero-PHI, claim-verified, voice-first multilingual AI
+  Care-Transition & Medication Safety Copilot that transforms confusing medical
+  discharge packets, lab summaries, and prescriptions into a verified,
+  plain-language care plan—complete with live FDA drug-interaction checks,
+  voice "Teach-Back" comprehension verification, deterministic emergency
+  escalation, and a 1-click Pre-Visit Clinician Brief.
+
+The Real-World Problem:
+  Nearly 1 in 5 high-risk hospital patients are readmitted within 30 days, and
+  millions of preventable adverse drug events happen at home every year—not
+  because clinicians failed to diagnose, but because care breaks down the moment
+  a patient walks out the door:
+    1. Patients & caregivers receive dense, jargon-heavy discharge sheets often
+       not written in their primary language.
+    2. Families must reconcile new prescriptions against existing medications
+       and over-the-counter (OTC) drugs without catching dangerous conflicts.
+    3. Between appointments, caregivers struggle to separate normal recovery
+       from silent emergency red flags.
+    4. Existing general-purpose AI chatbots fail dangerously here: they leak
+       sensitive personal health information (PII/PHI) to cloud APIs,
+       hallucinate dosages/interactions, and provide zero verifiable citations.
+
+Why CareTrace Is Engineered to Win 1st Place (All 6 Judges Mapped):
+  - Vaibhav Chauhan (Data Scientist, Apple Health & Watch -> Privacy & Metrics):
+      Directly targeted via Glass-Box Local Privacy Shield (0 PII sent to LLMs)
+      and quantitative benchmark metrics.
+  - Anshul Sharma (Sr. Manager, Knowledge Systems, Bristol Myers Squibb):
+      Directly targeted via structured medical knowledge grounding (NIH RxNorm,
+      OpenFDA, MedlinePlus) solving a high-value clinical workflow gap.
+  - Manish Ved (Lead Architect, Centene Corp & Investor, Sacramento Angels):
+      Directly targeted via hospital readmission reduction ROI, observability,
+      and production-minded system architecture.
+  - Shivani Grover (Data Scientist, Bright Horizons -> RAG & Agentic AI):
+      Directly targeted via a genuine 4-Agent Verification Pipeline with live
+      agent execution tracing (far beyond a single-prompt chatbot wrapper).
+  - Aditya Teja Bhimavarapu (Founder, ProjectsYard -> XAI & Content Provenance):
+      Directly targeted via clickable Explainable AI (XAI) inline citations,
+      verbatim source provenance drawer, and atomic claim verification.
+  - Volodymyr Lopukhovych (Sr. SWE, Disney Streaming -> Production AI Systems):
+      Directly targeted via polished Next.js + FastAPI execution, 1-click
+      synthetic demos (zero login wall), failover resilience, and ArgosX QA.
+  - Title Sponsor Alignment (Vraelis -> AI Testing & Reliability):
+      Directly echoed via our built-in /eval Red-Team & Reliability Dashboard.
+
+
+================================================================================
+2. THE SOLUTION: 5-LAYER GRAND SLAM ARCHITECTURE
+================================================================================
+
+High-Level System Flow:
+
+  [User Input: Synthetic FHIR / Mock Discharge PDF / Pill Photo / Voice / Text]
+                                       |
+                                       v
+  +--------------------------------------------------------------------------+
+  | LAYER 1: GLASS-BOX PRIVACY SHIELD & DETERMINISTIC SAFETY FIREWALL        |
+  |  - Local regex/NER PII scrubber masks Name, DOB, Phone, MRN, Address     |
+  |  - "Inspect Raw Sanitized Payload" UI toggle proves 0 PII sent to LLM    |
+  |  - Deterministic Red-Flag Interceptor detects emergency symptoms BEFORE  |
+  |    generative AI -> triggers instant 911 / Clinician Escalation Card     |
+  +--------------------------------------------------------------------------+
+                                       | (If non-emergency & sanitized)
+                                       v
+  +--------------------------------------------------------------------------+
+  | LAYER 2: 4-AGENT GROUNDED MEDICAL RAG PIPELINE                           |
+  |  [Agent 1: Multimodal Extractor]                                         |
+  |     Parses text/PDF/image/voice/FHIR -> normalizes drugs via NIH RxNorm  |
+  |                                   |                                      |
+  |  [Agent 2: Official Evidence Retriever]                                  |
+  |     Queries OpenFDA drug labels, NIH MedlinePlus, & Firecrawl guidelines |
+  |     Checks deterministic drug-drug / OTC / duplicate-ingredient warnings |
+  |                                   |                                      |
+  |  [Agent 3: Multilingual Plain-Language & Caregiver Planner]              |
+  |     Builds 6th-grade action plan, daily schedule, voice audio (EN/ES/HI) |
+  |     + AHRQ "Teach-Back" comprehension check + 1-Page Clinician Brief     |
+  |                                   |                                      |
+  |  [Agent 4: Skeptical Claim-Verifier (Anti-Hallucination Gate)]           |
+  |     Splits output into atomic claims -> verifies each vs. official data  |
+  |     -> attaches provenance tags OR blocks/flags ungrounded statements    |
+  +--------------------------------------------------------------------------+
+                                       |
+                                       v
+  +--------------------------------------------------------------------------+
+  | LAYER 3: EXPLAINABLE AI (XAI) PROVENANCE ENGINE                          |
+  |  - Clickable inline badges: e.g., [Verified | OpenFDA Label Sec 5.2]     |
+  |  - Provenance Drawer displays exact verbatim source quote, official URL, |
+  |    agent reasoning trace, confidence score, and model version stamp      |
+  +--------------------------------------------------------------------------+
+                                       |
+         +-----------------------------+-----------------------------+
+         v                                                           v
+  +--------------------------------------+  +--------------------------------+
+  | LAYER 5: CLINICAL-GRADE NEXT.JS UX   |  | LAYER 4: /eval RELIABILITY LAB |
+  |  - 3x 1-Click Synthetic Personas     |  |  - 40 synthetic + adversarial  |
+  |    (ZERO login wall for judges!)     |  |    test cases (Synthea FHIR)   |
+  |  - Interactive "What-If" Med/Symptom |  |  - Live metrics: Grounding %,  |
+  |    Safety Simulator                  |  |    100% Red-Flag Recall,       |
+  |  - 30-sec Voice "Teach-Back" Quiz -> |  |    0% PII Leak, P95 Latency    |
+  |    Caregiver Readiness Score         |  |  - ArgosX Security Scan Proof  |
+  |  - 1-Click Printable Clinician Brief |  |                                |
+  +--------------------------------------+  +--------------------------------+
+
+
+Core Flagship Features to Build (Prioritized by Judge Impact):
+  1. 1-Click Synthetic Patient Personas (Homepage):
+     Judges have ~41 hours total to review all teams. Zero signup friction lets
+     any judge test the full workflow in <15 seconds using Synthea FHIR profiles
+     (e.g., Post-Cardiac Discharge Senior, Pediatric Asthma Caregiver, Bilingual
+     Diabetes Management).
+  2. Glass-Box Local Privacy Shield:
+     Side-by-side redaction diff showing raw synthetic input vs. anonymized text
+     actually transmitted to the LLM API.
+  3. Live Multi-Agent Stepper + XAI Provenance Drawer:
+     Visual trace of Agents 1 -> 4 running in real time, with every generated
+     care instruction backed by clickable OpenFDA / NIH MedlinePlus / FHIR proof.
+  4. "What-If" Safety Simulator (The Demo Showstopper):
+     Caregiver asks via voice/text: "Grandpa has a headache—can he take
+     ibuprofen with his new blood thinner?" -> System retrieves real OpenFDA
+     Warfarin/Eliquis + NSAID bleeding warnings with exact citation + generates
+     a structured "Questions to Ask Your Doctor" card.
+  5. AHRQ Clinical "Teach-Back" Voice Check (Creativity Differentiator):
+     Models the hospital gold-standard Teach-Back protocol: asks 2-3 friendly
+     comprehension questions in the caregiver's native language, clarifies any
+     misunderstanding gently, and outputs a Caregiver Readiness Score.
+  6. Deterministic Emergency Red-Flag Interceptor:
+     Testing "chest tightness and sudden dizziness" bypasses LLM chat and
+     displays a structured Emergency Escalation Card (911 / Urgent Care + pre-
+     filled symptom handoff script).
+  7. Built-In /eval Reliability & Security Dashboard:
+     Demonstrates real automated evaluation across 40 synthetic/adversarial
+     cases plus clean ArgosX security audit verification.
+
+
+Recommended $0 Production Tech Stack:
+  - Frontend     : Next.js (App Router) + TypeScript + Tailwind CSS + shadcn/ui
+                   Hosted on Vercel (Hobby free tier)
+  - Backend      : Python FastAPI (modular async agent orchestrator + eval API)
+                   Hosted on Render / Railway / Modal free tier (+ uptime ping)
+  - Primary LLM  : Google Gemini 2.5 Flash (free tier - text, PDF, image, audio)
+  - Guardrail &  : Groq API (free tier - Llama 3.3 70B & Llama Guard)
+    Failover LLM   Provides sub-second safety checks + automatic LLM failover
+  - Vector / DB  : Supabase (Postgres + pgvector) OR Qdrant Cloud (free tier)
+  - Web Grounding: Firecrawl (10,000 FREE credits provided to FrostByte entrants)
+  - Public APIs  :
+      * OpenFDA API           : https://api.fda.gov/drug/label.json
+      * NIH RxNav / RxNorm    : https://rxnav.nlm.nih.gov/REST/
+      * NIH MedlinePlus API   : https://wsearch.nlm.nih.gov/ws/query
+      * Synthea FHIR Datasets : https://synthetichealth.github.io/synthea/
+      * CDC / WHO Open Data   : https://data.cdc.gov/
+  - QA & Design  : Mobbin Pro (3 mo free via FrostByte) + ArgosX (free scans)
+
+
+Mystery-Prompt Rapid Pivot Matrix (Execute in First 60 Mins on Jan 2):
+  Because the exact prompt stays frozen until Jan 2, 10:30 PM IST, snap
+  CareTrace's front door directly onto the revealed prompt:
+    - Prompt = Patients          -> Lead with Discharge/Lab Decoder + Teach-Back.
+    - Prompt = Caregivers        -> Lead with Family Med-Safety + "What-If" Simulator.
+    - Prompt = Clinicians        -> Lead with Pre-Visit Reconciliation & FHIR Briefs.
+    - Prompt = Language & Access -> Lead with Voice-First Multilingual Care Navigator
+                                    + Back-Translation Verification + Visual Icons.
+    - Prompt = Mental Wellbeing  -> Reuse exact 5-Layer Engine as "PulseAnchor":
+                                    privacy-first synthetic mood/journal pattern
+                                    tracker + deterministic crisis escalation +
+                                    "Help me tell a trusted adult" bridge tool.
+    - Prompt = Public Health     -> Reuse exact 5-Layer Engine as "CivicPulse Health":
+                                    CDC/WHO + Firecrawl local health alerts mapped
+                                    into multilingual protective family checklists.
+
+
+================================================================================
+3. COMPLETE ROADMAP FOR THE SOLUTION (DEC 25, 2026 - JAN 19, 2027)
+================================================================================
+
+PHASE 0: PRE-KICKOFF DOMINATION PREP (Dec 25 - Jan 1) [ZERO PROJECT CODE!]
+--------------------------------------------------------------------------------
+  [Dec 25 - Dec 26] Registration & Team Recruiting
+    - Complete BOTH registrations for yourself:
+        1) FROSTBYTE Google Sign-up Form
+        2) Devpost (https://frost-byte.devpost.com/)
+    - Join FrostByte Discord (https://discord.gg/Ff3ccmNk2s) & run /verify.
+    - Recruit 2-3 complementary Grades 6-12 teammates in #team-up:
+        * Role 1 (You) : Lead Architect, Agentic RAG Backend, Evals, Deployment
+        * Role 2       : Frontend & Clinical UX Lead (Next.js/Tailwind/shadcn)
+        * Role 3       : Health Domain, Public APIs, Synthetic Data & Safety Lead
+        * Role 4       : Full-Stack Support, ArgosX QA & Demo Video Director
+    - Vet teammates strictly: ask for 1-2 shipped links, daily hours, timezone.
+
+  [Dec 27 - Dec 29] Zero-Cost Stack & Public API Sandbox (Learning Only)
+    - Provision free accounts & API keys: Gemini API, Groq API, Supabase/Qdrant,
+      Vercel, Render/Railway/Modal, GitHub org/repo access.
+    - Run standalone throwaway sandbox curls/tests against OpenFDA, NIH RxNorm,
+      MedlinePlus, and download sample Synthea FHIR JSON bundles to learn exact
+      schemas and rate limits cold.
+
+  [Dec 30 - Jan 1] Team Alignment & Design Warmup
+    - Run a mandatory 20-minute voice sync with recruited teammates (replace any
+      no-shows BEFORE kickoff!).
+    - Review healthcare UI inspiration on Mobbin; sketch rough screen wireframes
+      on paper/Figma (no submission code!).
+    - Lock calendar reminders for Opening Ceremony & Workshops (tiebreaker edge).
+
+
+PHASE 1: KICKOFF, PROMPT LOCK & SKELETON DEPLOY (Days 1-2 | Jan 2 - Jan 3)
+--------------------------------------------------------------------------------
+  [Day 1 - Jan 2]
+    - 10:30 PM IST (9:00 AM PT) : Attend Opening Ceremony LIVE on Discord.
+      Claim free sponsor credits (Firecrawl, Mobbin Pro, n8n, ArgosX; skip
+      Maritime card-required trial unless parent explicitly approves).
+    - 10:30 - 11:30 PM IST      : Dissect the mystery prompt with team; snap
+      CareTrace's exact hero user journey, name, and 3 synthetic personas to
+      answer the prompt 100% directly.
+    - AFTER 11:30 PM IST (10:00 AM PT): Initialize fresh public GitHub repo
+      with MIT License so ALL commits are strictly inside the hacking window.
+
+  [Day 2 - Jan 3]
+    - 9:30 PM IST (8:00 AM PT)  : Attend "Getting Started" Workshop LIVE
+      (tiebreaker credit + clarifying questions).
+    - Build & deploy live CI/CD skeleton:
+        * Next.js app live on Vercel
+        * FastAPI service live on Render/Railway/Modal with /health endpoint
+        * Verified RxNorm + OpenFDA + MedlinePlus connectors returning real JSON
+    - Exit Gate: Live public URL + passing backend API health check.
+
+
+PHASE 2: END-TO-END CORE VERTICAL SLICE (Days 3-5 | Jan 4 - Jan 6)
+--------------------------------------------------------------------------------
+  [Day 3 - Jan 4]
+    - 6:30 AM IST (Jan 3, 5:00 PM PT): Have 1-2 teammates attend Momen workshop
+      for extra tiebreaker insurance.
+    - Implement Layer 1 (Privacy Shield PII Scrubber + Sanitized Payload diff)
+      and Agent 1 (Multimodal/FHIR medication & instruction extractor).
+
+  [Day 4 - Jan 5]
+    - Implement Agent 2 (OpenFDA drug interaction & MedlinePlus evidence lookup
+      + Firecrawl-indexed official guidelines in pgvector/Qdrant).
+    - Implement Agent 3 (Plain-language action plan + daily schedule builder).
+
+  [Day 5 - Jan 6 — PROJECT CHECK-IN MILESTONE]
+    - Implement Agent 4 (Skeptical Claim-Verifier attaching inline source tags).
+    - Wire frontend <-> backend end-to-end for Persona #1.
+    - Post live MVP progress + GIF/link in Discord Project Check-In to gather
+      early organizer/mentor feedback!
+    - Exit Gate: Working end-to-end flow from synthetic input to cited output.
+
+
+PHASE 3: MOAT FEATURES & JUDGE DIFFERENTIATORS (Days 6-9 | Jan 7 - Jan 10)
+--------------------------------------------------------------------------------
+  [Day 6 - Jan 7]
+    - Build the XAI Provenance Drawer (click any citation badge -> verbatim FDA/
+      NIH/FHIR excerpt, URL, confidence score, agent reasoning stepper).
+    - Build the "Inspect Raw Sanitized Payload" Privacy Shield toggle.
+
+  [Day 7 - Jan 8]
+    - Build the Interactive "What-If" Safety Simulator (drug/OTC/symptom check)
+      + Deterministic Emergency Red-Flag Interceptor (instant escalation card).
+
+  [Day 8 - Jan 9]
+    - Build the AHRQ "Teach-Back" Comprehension Check (2-3 interactive/voice
+      questions -> Caregiver Readiness Score) + 1-Click Printable Clinician
+      Pre-Visit Brief (PDF/print view).
+
+  [Day 9 - Jan 10]
+    - Add Voice Input/Output & Multilingual Toggle (e.g., English + Spanish +
+      Hindi) + finalize all 3 clickable 1-Click Synthetic Personas on homepage.
+    - Polish visual design, typography, loading skeletons, and clear student-
+      prototype / non-medical-advice safety banners.
+    - Exit Gate: Feature-complete 5-layer application deployed to production.
+
+
+PHASE 4: RELIABILITY LAB & SECURITY AUDIT (Days 10-11 | Jan 11 - Jan 12)
+--------------------------------------------------------------------------------
+  [Day 10 - Jan 11]
+    - Author a 40-case synthetic & adversarial test suite (Python script):
+        * 15 medication interaction & dosage confusion scenarios
+        * 10 emergency red-flag symptom tests (target: 100% recall)
+        * 10 synthetic PII injection tests (target: 0% PII leak)
+        * 5 multilingual / low-literacy comprehension tests
+    - Surface live measured results on an in-app /eval Reliability Dashboard
+      and save reproducible JSON/Markdown benchmark logs in GitHub.
+
+  [Day 11 - Jan 12]
+    - Run FrostByte's FREE ArgosX deep security scan + Pro scans against your
+      live deployed URL.
+    - Patch every flagged security/UX issue (headers, sanitization, CORS, API
+      key isolation) and re-scan for a clean verification screenshot/report.
+    - Exit Gate: Quantified eval scorecard + verified clean ArgosX scan.
+
+
+PHASE 5: FEATURE FREEZE, HARDENING & DEMO PRODUCTION (Days 12-14 | Jan 13 - 15)
+--------------------------------------------------------------------------------
+  [Day 12 - Jan 13 — HARD FEATURE FREEZE]
+    - ZERO new features from this point forward!
+    - Wire automatic LLM failover (Gemini <-> Groq) and graceful fallback states
+      so rate limits during judging can NEVER break the live demo.
+    - Configure a lightweight uptime ping every 10 mins to prevent free-tier
+      backend cold starts during Jan 17-19 judging.
+    - Run full team QA pass in Incognito Chrome/Mobile.
+
+  [Day 13 - Jan 14]
+    - Write & rehearse the 2m45s Demo Video script:
+        0:00 - 0:25 | Concrete patient/caregiver hook tied to mystery prompt
+        0:25 - 1:40 | Uncut live demo: 1-click persona -> PII Privacy Shield ->
+                      4-Agent trace -> XAI Provenance click -> "What-If" drug
+                      warning -> Red-Flag emergency test -> Teach-Back check
+        1:40 - 2:15 | 5-layer architecture graphic + /eval 40-case benchmark
+                      scores + clean ArgosX security report
+        2:15 - 2:45 | Synthetic-only safety framing, AI disclosure, live URL
+    - Record crisp 1080p audio & screen capture; edit tightly under 2m55s.
+
+  [Day 14 - Jan 15]
+    - Upload demo video to YouTube (Public or Unlisted—NEVER Private).
+    - Write high-impact Devpost story with screenshots, architecture diagram,
+      benchmark chart, ArgosX badge, and mandatory AI-Use Disclosure Table.
+    - Polish GitHub README.md with setup steps, .env.example, and architecture.
+
+
+PHASE 6: EARLY SUBMISSION & JUDGING UPTIME (Days 15-17 | Jan 16 - Jan 19)
+--------------------------------------------------------------------------------
+  [Jan 16 PT / Jan 17 Morning IST]
+    - Perform full Judge Simulation Check in fresh Incognito window:
+        [ ] Live app loads in <3 seconds with 0 login wall
+        [ ] All 3 synthetic personas + What-If + Red-Flag + /eval work cleanly
+        [ ] GitHub repo is public, zero leaked secrets, all commits >= Jan 2
+        [ ] YouTube video plays cleanly in Incognito and is <= 3:00
+        [ ] Complete AI-Use Disclosure Table included in Devpost
+        [ ] Every teammate is added to the Devpost team submission
+    - SUBMIT ON DEVPOST BY JAN 17, 10:00 AM IST (3+ hrs before 1:15 PM IST cutoff!)
+
+  [Jan 17 - Jan 19 — Judging Window]
+    - Keep deployed frontend, backend, database, and API keys monitored & warm.
+    - Claim n8n Cloud Pro code before Jan 19, 2027 expiry.
+    - Watch Discord #announcements on Jan 18 PT / Jan 19, 7:30 AM IST for results!
+
+
+================================================================================
+4. QUICK RISK REGISTER & MITIGATION
+================================================================================
+  1. Risk: Teammate ghosts mid-hackathon.
+     Fix : Keep core vertical slice modular so Lead Architect owns critical path;
+           enforce Dec 31 sync check and daily 10-min async Discord standups.
+  2. Risk: Free-tier LLM rate limits or sleeping backend during judging.
+     Fix : Dual-provider automatic failover (Gemini <-> Groq) + cached demo
+           mode fallback + 10-minute uptime health ping Jan 17-19.
+  3. Risk: Scope creep stalls polish before Jan 16.
+     Fix : Strict Jan 13 feature freeze; prioritize 1 unforgettable end-to-end
+           hero workflow over 10 half-finished pages.
+  4. Risk: Mystery prompt differs sharply from hospital discharge/med safety.
+     Fix : Keep the 5-Layer Engine (Privacy Shield + Grounded Multi-Agent RAG +
+           XAI Provenance + Red-Flag Escalator + /eval Lab) completely modular
+           so it pivots cleanly to any of the 6 healthcare Sparks in <60 mins.
+================================================================================

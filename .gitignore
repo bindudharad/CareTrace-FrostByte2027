@@ -1,0 +1,21 @@
+# Dependencies & Virtual Environments
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Next.js build output
+apps/web/.next/
+apps/web/out/
+
+# Local secrets & local SQLite demo DB (never commit!)
+.env
+.env.local
+services/api/.env
+services/api/*.db
+apps/web/.env.local
+
+# OS & Editor files
+.DS_Store
+Thumbs.db

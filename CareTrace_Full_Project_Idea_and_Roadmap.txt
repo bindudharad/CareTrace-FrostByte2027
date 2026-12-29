@@ -1,0 +1,1601 @@
+================================================================================
+CARETRACE 2.0
+THE INTELLIGENCE LAYER BETWEEN HOSPITAL AND HOME
+Complete Project Idea, Product Blueprint, Technical Architecture & Roadmap
+FROSTBYTE 2027 - Winter Healthcare AI Hackathon Preparation
+Document status: Expanded planning blueprint / pre-kickoff concept
+================================================================================
+
+IMPORTANT NOTE
+--------------
+This document combines the original CareTrace concept with the proposed future
+features. It is a planning blueprint, not proof that the system is clinically
+validated or approved for real-world medical use.
+
+The original planning notes state that FROSTBYTE is restricted to students in
+Grades 6-12, and that participants under 18 may need parent permission. A
+college student must obtain explicit written eligibility confirmation from the
+organizers before investing effort in the competition. Every teammate must
+complete the required registrations described in the official rules.
+
+The original notes also specify a synthetic/public-data-only approach and a
+rule against creating project source code or initializing the submission
+repository before the official hacking window opens. Re-check the live official
+rules and mystery prompt; the event website and organizer announcements take
+precedence over this planning document.
+
+All demonstrations in this project must use synthetic or public data only.
+CareTrace must be clearly labelled as a student prototype and not medical
+advice. It must not diagnose, prescribe, approve medication combinations,
+change dosages, or replace a clinician, pharmacist, or emergency service.
+
+================================================================================
+1. EXECUTIVE SUMMARY
+================================================================================
+
+PROJECT NAME
+CareTrace
+
+TAGLINE
+The Intelligence Layer Between Hospital and Home.
+
+ONE-LINE PITCH
+CareTrace is a privacy-first, evidence-grounded AI care-transition platform
+that converts confusing synthetic discharge documents and medication records
+into understandable care plans, identifies missing or conflicting information,
+tracks follow-up responsibilities, and helps patients and caregivers confirm
+that important instructions have been understood.
+
+THE BIG IDEA
+Most healthcare software focuses on diagnosis, treatment, or hospital
+workflows. CareTrace focuses on the fragile transition from hospital to home.
+It helps users understand what the supplied documents say, what information is
+missing, what instructions conflict, which tasks still need attention, and
+which questions should be taken to a qualified healthcare professional.
+
+CareTrace is not intended to make clinical decisions. Its purpose is to make
+care instructions easier to understand, easier to verify, and harder to lose
+between appointments.
+
+CORE DIFFERENTIATOR
+CareTrace does not stop after summarizing a document. It checks the completeness
+and consistency of the available care information, attaches evidence to its
+claims, identifies unresolved care gaps, and creates a structured follow-up
+workflow.
+
+PRODUCT POSITIONING
+From: Healthcare document summarizer / medical chatbot.
+To: Evidence-aware care-transition and continuity assistant.
+
+LONG-TERM VISION
+Become an interoperable, privacy-first coordination layer connecting patients,
+caregivers, clinicians, pharmacists, and healthcare information systems around
+clear, traceable care-transition tasks.
+
+================================================================================
+2. THE PROBLEM
+================================================================================
+
+A patient leaving a hospital or receiving a new care plan may be given several
+pieces of information: discharge summaries, prescriptions, medication lists,
+laboratory instructions, follow-up recommendations, and warning-sign guidance.
+These documents may be lengthy, technical, inconsistent, or difficult to
+understand.
+
+The transition from a clinical setting to home can create several problems:
+
+1. COMPLEX INSTRUCTIONS
+   Patients and caregivers may struggle to understand medical terminology,
+   medication instructions, follow-up requirements, and warning signs.
+
+2. LANGUAGE AND ACCESSIBILITY BARRIERS
+   Information may not be available in the person's preferred language or in a
+   format that works for people with limited health literacy, low vision, or
+   limited digital access.
+
+3. MEDICATION LIST DISCREPANCIES
+   Previous medication lists, discharge documents, and new prescriptions may
+   differ. A difference may be intentional, but it may also require clarification.
+
+4. MISSING FOLLOW-UP DETAILS
+   A document may mention a follow-up appointment, pending laboratory result,
+   or referral without specifying a date, responsible person, or next action.
+
+5. FRAGMENTED RESPONSIBILITY
+   Patients, family caregivers, and care teams may not have a clear view of who
+   is expected to complete each follow-up task.
+
+6. UNSUPPORTED OR UNVERIFIABLE AI ANSWERS
+   A general-purpose chatbot may produce a confident-sounding answer without
+   reliable evidence, clear uncertainty, or traceable source information.
+
+7. PRIVACY CONCERNS
+   Healthcare documents can contain names, addresses, dates of birth, medical
+   record numbers, and other sensitive information. Sending such information
+   unnecessarily to external services creates avoidable privacy risk.
+
+CareTrace addresses these coordination and comprehension problems through
+structured extraction, evidence retrieval, comparison, gap detection, and
+human-reviewed follow-up workflows.
+
+================================================================================
+3. TARGET USERS AND SYNTHETIC DEMONSTRATION PERSONAS
+================================================================================
+
+PRIMARY USERS
+
+A. PATIENT
+   Needs to understand the care instructions supplied in the documents and
+   identify which questions require clarification.
+
+B. FAMILY CAREGIVER
+   Needs a clear checklist, understandable instructions, and visibility into
+   outstanding follow-up tasks.
+
+C. CLINICIAN OR PHARMACIST
+   Needs a concise handoff summary that highlights medication discrepancies,
+   missing information, and questions requiring professional review.
+
+D. CARE COORDINATOR
+   Needs to track the status and ownership of follow-up tasks across a care
+   transition.
+
+SYNTHETIC DEMONSTRATION PERSONAS
+
+Persona 1: POST-DISCHARGE ADULT
+- Synthetic discharge summary.
+- Previous medication list and discharge medication list.
+- One follow-up recommendation.
+- One pending test-result task.
+- Demonstrates document extraction, medication comparison, care-gap detection,
+  and the printable clinician brief.
+
+Persona 2: FAMILY CAREGIVER
+- Synthetic care instructions for a family member.
+- Multiple follow-up tasks.
+- One instruction that is unclear or incomplete.
+- Demonstrates plain-language explanation, Teach-Back, and task tracking.
+
+Persona 3: MULTILINGUAL CAREGIVER
+- Synthetic instructions in English.
+- User requests an explanation in another supported language.
+- Includes a deliberately altered number or unit in an adversarial test case.
+- Demonstrates translation checks and the human-review-required state.
+
+Every persona and every record must be synthetic. The interface should make
+this visible to judges and testers.
+
+================================================================================
+4. PRODUCT PRINCIPLES
+================================================================================
+
+1. PRIVACY FIRST
+   Minimize data collection, redact direct identifiers before external model
+   calls where applicable, and show exactly what information is transmitted.
+
+2. EVIDENCE BEFORE CONFIDENCE
+   Important generated claims must be linked to accessible source evidence.
+   Unsupported or conflicting claims must be marked as such.
+
+3. HUMAN REVIEW FOR CLINICAL UNCERTAINTY
+   The product identifies questions and discrepancies; it does not resolve
+   clinical decisions on its own.
+
+4. DETERMINISTIC SAFETY CONTROLS
+   High-priority safety rules must not depend only on a generative model.
+
+5. ACCESSIBLE COMMUNICATION
+   Use plain language, translation, audio support, and readable visual design.
+
+6. TRACEABLE ACTIONS
+   Every care task should show its source, status, owner if known, and next step.
+
+7. HONEST MEASUREMENT
+   Display measured test results, known limitations, and failures. Never invent
+   accuracy, privacy, or reliability percentages.
+
+8. SYNTHETIC-BY-DEFAULT DEMONSTRATION
+   No real patient records are required for the hackathon demo.
+
+================================================================================
+5. THE CORE CARETRACE WORKFLOW
+================================================================================
+
+STEP 1 - SELECT A SYNTHETIC PERSONA
+The user selects one of the preloaded demonstration scenarios. No login should
+be required for the public judge demonstration unless the official rules or
+security design require otherwise.
+
+STEP 2 - PROVIDE SOURCE DOCUMENTS
+The user loads a synthetic discharge PDF, structured FHIR bundle, medication
+list, prescription image, or plain-text instruction. The MVP should support a
+small, reliable set of input formats rather than every possible format.
+
+STEP 3 - PRIVACY SHIELD
+The application identifies configured direct identifiers, redacts them before
+external processing where appropriate, and shows a side-by-side view of the
+synthetic source and the sanitized payload. The user can inspect what would be
+sent to an external AI service.
+
+STEP 4 - DOCUMENT EXTRACTION AND NORMALIZATION
+The system extracts medications, instructions, dates, follow-up requirements,
+pending tests, and warning-sign text. Drug names are normalized against a
+recognized terminology service where available. Uncertain extractions remain
+marked for review.
+
+STEP 5 - CROSS-DOCUMENT COMPARISON
+CareTrace compares the previous medication list, discharge list, and supplied
+prescription. It identifies additions, removals, changes, duplicate ingredient
+candidates, and differences that need clarification. It does not decide
+whether a change is clinically correct.
+
+STEP 6 - OFFICIAL EVIDENCE RETRIEVAL
+The system retrieves relevant information from selected authoritative public
+sources. It stores the source title, URL, section where available, retrieval
+time, and exact supporting excerpt. Source availability and freshness must be
+shown accurately.
+
+STEP 7 - CLAIM VERIFICATION
+Generated statements are divided into atomic claims. Each claim is checked
+against retrieved evidence and assigned a state such as SUPPORTED,
+CONFLICTING, or INSUFFICIENT EVIDENCE. Unsupported claims are removed, blocked,
+or explicitly flagged.
+
+STEP 8 - CARE GAP ANALYSIS
+CareTrace checks whether expected information and follow-up responsibilities
+are present, consistent, and clear. It produces a Care Gap Report showing
+missing, conflicting, unclear, or unassigned items.
+
+STEP 9 - PLAIN-LANGUAGE CARE PLAN
+The system creates a readable summary of what the supplied documents say,
+what actions are listed, what information remains unknown, and which questions
+should be asked of a clinician or pharmacist. It must preserve source meaning
+and avoid creating new medical instructions.
+
+STEP 10 - TEACH-BACK
+The application asks two or three comprehension questions about the supplied
+instructions. It identifies which statements the user understood and which
+ones may need to be explained again. This is a communication-support feature,
+not a clinical readiness score or patient competency assessment.
+
+STEP 11 - FOLLOW-UP TRACKING
+The application turns explicit follow-up instructions into tasks with status,
+source, date if present, and owner if specified. Missing dates and unknown
+owners remain visibly unresolved.
+
+STEP 12 - CLINICIAN HANDOFF
+The user can generate a concise printable brief containing extracted facts,
+medication discrepancies, care gaps, pending tasks, user questions, evidence
+references, and unresolved items.
+
+================================================================================
+6. FLAGSHIP FEATURES
+================================================================================
+
+FEATURE 1: GLASS-BOX PRIVACY SHIELD
+---------------------------------
+PURPOSE
+Make privacy behavior visible and testable instead of merely claiming that the
+application is private.
+
+FUNCTIONALITY
+- Detect configured direct identifiers such as names, phone numbers, email
+  addresses, street addresses, dates of birth, and medical record numbers.
+- Redact or tokenize selected fields before data is sent to an external model.
+- Show the original synthetic input and the sanitized payload side by side.
+- Provide an "Inspect Sanitized Payload" control.
+- Log which fields were removed, which service received the payload, and when.
+- Include tests for identifier-like strings, unusual formats, and adversarial
+  input designed to bypass redaction.
+
+IMPORTANT LIMITATION
+A local redaction layer reduces exposure but does not prove that all sensitive
+information has been removed. The interface must not claim a universal 0% PII
+leak guarantee. Report only the results of the defined synthetic test suite.
+
+FEATURE 2: MULTIMODAL DOCUMENT EXTRACTOR
+---------------------------------------
+PURPOSE
+Convert supported source material into structured, traceable information.
+
+SUPPORTED INPUTS - PRIORITIZED
+- Plain text.
+- Synthetic PDF discharge summary.
+- Structured synthetic FHIR bundle.
+- Synthetic medication list.
+- Optional prescription image if image extraction can be tested reliably.
+- Optional voice input for user questions, not for unverified clinical data entry.
+
+EXTRACTED INFORMATION
+- Medication name as written.
+- Normalized medication concept when confidently matched.
+- Dose and unit exactly as present in the source.
+- Route and frequency exactly as present, if stated.
+- Start/stop dates when stated.
+- Follow-up instructions.
+- Pending investigations or test results.
+- Warning-sign instructions.
+- Responsible person or service, if explicitly identified.
+
+EXTRACTION RULES
+- Preserve original text for audit and comparison.
+- Store page number, paragraph, or source location where available.
+- Distinguish extracted values from inferred or missing values.
+- Never fill a missing dose, date, frequency, or route using model guesswork.
+- Send uncertain values to a review queue.
+
+FEATURE 3: CROSS-DOCUMENT MEDICATION RECONCILIATION
+--------------------------------------------------
+PURPOSE
+Compare medication information across multiple supplied documents and make
+changes visible.
+
+COMPARISON CATEGORIES
+- Newly listed medication.
+- Medication present in the previous list but absent from the discharge list.
+- Changed name or normalized concept.
+- Changed dose or unit.
+- Changed route or frequency.
+- Duplicate-ingredient candidate.
+- Conflicting or ambiguous instruction.
+- Unmatched medication text.
+
+EXAMPLE OUTPUT
+Medication: Synthetic Medicine B
+Previous document: Listed as 1 supplied instruction.
+Discharge document: Not listed.
+Finding: Difference detected.
+Next step: Confirm the intended plan with the prescribing clinician or
+pharmacist.
+
+IMPORTANT SAFETY RULE
+A difference is not automatically an error. A medication may be intentionally
+started, stopped, or changed. CareTrace must report the discrepancy and request
+professional clarification rather than telling the user to start, stop, or
+change a medicine.
+
+FEATURE 4: OFFICIAL EVIDENCE RETRIEVAL
+------------------------------------
+PURPOSE
+Provide verifiable context for claims and explanations.
+
+POTENTIAL PUBLIC SOURCES
+- OpenFDA drug-label information.
+- NIH RxNorm terminology and medication normalization services.
+- NIH MedlinePlus health information.
+- Publicly available government or recognized clinical guidance where the
+  scope and permissions allow its use.
+- Synthetic FHIR resources and public FHIR implementation material.
+
+SOURCE HANDLING
+For every retrieved item, capture:
+- Source organization.
+- Source title or dataset name.
+- Exact URL.
+- Section or field where available.
+- Retrieval timestamp.
+- Relevant verbatim excerpt, subject to source terms.
+- Whether the source was successfully reached or served from a cache.
+
+IMPORTANT API LIMITATION
+Do not assume that a drug-label API is a complete drug-drug interaction engine.
+Do not claim comprehensive live interaction checking unless a suitable,
+currently available, validated source and its exact capabilities have been
+verified. RxNorm is useful for terminology normalization; normalization alone
+does not establish that a combination is safe. OpenFDA label information can
+support source-grounded warnings but should not be treated as a complete or
+personalized clinical decision system.
+
+If an authoritative interaction result cannot be retrieved, say that the
+system could not verify the combination and direct the user to a qualified
+clinician or pharmacist. Never present a missing result as evidence of safety.
+
+FEATURE 5: SKEPTICAL CLAIM-VERIFICATION ENGINE
+---------------------------------------------
+PURPOSE
+Reduce unsupported statements by checking each important generated claim.
+
+PIPELINE
+1. Generate a draft explanation from extracted source facts and retrieved
+   evidence.
+2. Split the draft into atomic, independently verifiable claims.
+3. Match each claim to relevant evidence.
+4. Check whether the evidence actually supports the claim.
+5. Assign a status:
+   SUPPORTED - available evidence supports the statement.
+   CONFLICTING - available sources disagree or contradict the statement.
+   INSUFFICIENT EVIDENCE - support cannot be established.
+6. Attach a citation and exact source excerpt to supported claims.
+7. Block or visibly flag unsupported and conflicting claims.
+8. Preserve the verification record for audit and testing.
+
+USER INTERFACE
+- Inline evidence badges.
+- Clickable source references.
+- Evidence drawer with the original excerpt and source URL.
+- Retrieval timestamp and source availability.
+- Clear distinction between source facts, generated explanation, and unresolved
+  questions.
+
+Do not rely on a model's self-reported confidence as proof of correctness.
+
+FEATURE 6: CARE GAP INTELLIGENCE ENGINE
+--------------------------------------
+FLAGSHIP DIFFERENTIATOR
+Turn CareTrace from a document summarizer into a care-transition completeness
+and consistency assistant.
+
+PURPOSE
+Identify information or coordination gaps across the supplied documents and
+care plan.
+
+GAP CATEGORIES
+A. MISSING INFORMATION
+   - Follow-up recommendation has no date.
+   - A pending test is mentioned without a stated follow-up process.
+   - A medication instruction is incomplete in the source.
+   - A responsible service or contact is not identified.
+
+B. CONFLICTING INFORMATION
+   - Two supplied documents contain different dates.
+   - Medication instructions differ across documents.
+   - The same follow-up task has different descriptions.
+
+C. UNCLEAR RESPONSIBILITY
+   - A task is present but no owner is identified.
+   - A result needs review but the responsible service is unknown.
+
+D. UNRESOLVED TASKS
+   - A task has not been marked complete.
+   - A user marks a task as blocked or needing clarification.
+
+EXAMPLE CARE GAP REPORT
+Requirement: Follow-up appointment.
+Status: Mentioned, but no date supplied.
+Evidence: Synthetic discharge document, page 2.
+Recommended next step: Ask the discharging care team how and when the
+appointment should be arranged.
+
+Requirement: Pending laboratory result.
+Status: Mentioned, but responsible reviewer is unclear.
+Evidence: Synthetic discharge document, page 3.
+Recommended next step: Confirm which care team will review and communicate the
+result.
+
+Requirement: Medication list consistency.
+Status: Difference detected between two documents.
+Evidence: Previous list and discharge list.
+Recommended next step: Ask a clinician or pharmacist to reconcile the change.
+
+DISPLAY STATES
+- Available.
+- Missing.
+- Conflicting.
+- Unclear.
+- Pending.
+- Completed by user.
+- Needs professional review.
+
+A gap report is a document-completeness aid, not a clinical risk score and not
+a declaration that a patient is safe or unsafe.
+
+FEATURE 7: PLAIN-LANGUAGE CARE PLAN GENERATOR
+--------------------------------------------
+PURPOSE
+Explain the information in the documents in language that is easier to read.
+
+OUTPUT SECTIONS
+- What the supplied documents say.
+- Medication instructions exactly as documented.
+- Follow-up tasks and dates, when present.
+- Pending tests or results.
+- Warning signs explicitly listed in the source.
+- Information that is missing or inconsistent.
+- Questions to ask a clinician or pharmacist.
+- Sources and evidence references.
+
+RULES
+- Do not invent medical advice or fill missing instructions.
+- Preserve numbers, units, dates, medicine names, and frequency.
+- Clearly label paraphrases.
+- Make source text accessible from each important instruction.
+
+FEATURE 8: MULTILINGUAL MEANING-PRESERVATION ENGINE
+--------------------------------------------------
+PURPOSE
+Make instructions easier to understand in a selected language while guarding
+against changes to important details.
+
+PROPOSED LANGUAGES
+Start with English and one or two languages that the team can test properly.
+Hindi and Kannada may be especially useful demonstration choices for an India-
+focused prototype. Add more languages only when reliable evaluation material
+is available.
+
+WORKFLOW
+1. Identify the original instruction and protected values.
+2. Produce a plain-language explanation.
+3. Translate into the selected language.
+4. Extract protected values from the translated result.
+5. Compare medicine names, numbers, units, dates, and frequency with the source.
+6. Run a back-translation or independent consistency check where practical.
+7. Mark the translation as CHECKED or HUMAN REVIEW REQUIRED.
+
+PROTECTED VALUES
+- Medication names.
+- Numeric values.
+- Units.
+- Dates and times.
+- Frequency terms.
+- Route and duration where stated.
+
+Back-translation is a useful test but does not prove clinical equivalence. A
+human review state is required whenever a protected value changes or meaning is
+uncertain.
+
+FEATURE 9: VOICE TEACH-BACK ASSISTANT
+------------------------------------
+PURPOSE
+Help users check whether they understood the instructions they were given.
+
+WORKFLOW
+- Ask two or three simple questions based only on the supplied care plan.
+- Allow typed or spoken responses.
+- Compare the response with the documented instruction.
+- Identify what was understood and what may need explanation.
+- Re-explain using simpler language and source references.
+- Provide a list of questions to take to a healthcare professional.
+
+EXAMPLE QUESTIONS
+- According to the document, what follow-up action is listed?
+- Which medicine instruction would you like explained again?
+- What does the document say to do if the listed warning sign occurs?
+
+IMPORTANT RULE
+Do not present a Teach-Back result as a diagnosis, patient competency score,
+clinical readiness score, or guarantee of safe self-management. It measures
+whether the application has communicated the supplied information clearly.
+
+FEATURE 10: SMART POST-DISCHARGE FOLLOW-UP COMPANION
+---------------------------------------------------
+PURPOSE
+Continue supporting the user after the initial document explanation.
+
+TASK TYPES
+- Schedule or arrange a follow-up appointment.
+- Confirm which service will review a pending test result.
+- Ask a clinician or pharmacist about an unclear medication change.
+- Review an unresolved instruction.
+- Prepare questions before the next appointment.
+
+TASK FIELDS
+- Task title.
+- Description from the source.
+- Source document and location.
+- Due date, only when stated or entered by the user.
+- Responsible person or service, only when known.
+- Status: Pending, Completed, Blocked, or Needs Review.
+- User-added notes.
+- Last updated timestamp.
+
+REMINDER BEHAVIOUR
+Reminders should be based on explicit dates or user-entered schedules. CareTrace
+must not invent deadlines. Notifications should not imply that a medical result
+has been reviewed unless a trusted source confirms it.
+
+FEATURE 11: CAREGIVER COLLABORATION NETWORK
+------------------------------------------
+LONGER-TERM FEATURE
+Allow authorized people to coordinate non-clinical follow-up tasks.
+
+POTENTIAL ROLES
+- Patient.
+- Family caregiver.
+- Clinician.
+- Pharmacist.
+- Care coordinator.
+
+CAPABILITIES
+- Consent-based sharing.
+- Role-based permissions.
+- Task assignment where appropriate.
+- Shared task status.
+- Comments and clarification questions.
+- Audit history.
+- Access revocation.
+
+This requires a stronger privacy and security design before any real-world use.
+For the hackathon, use synthetic accounts and demonstrate only the workflow.
+
+FEATURE 12: CLINICIAN PRE-VISIT BRIEF
+------------------------------------
+PURPOSE
+Produce a concise handoff document that saves time when preparing for a visit.
+
+BRIEF CONTENTS
+- Synthetic persona identifier.
+- Documents reviewed.
+- Extracted medication list.
+- Changes and discrepancies detected.
+- Missing or unclear instructions.
+- Pending tests and follow-up tasks.
+- Patient or caregiver questions.
+- Evidence links and retrieval timestamps.
+- Items requiring professional review.
+
+The brief should separate facts copied from source documents from AI-generated
+summaries. It must not contain invented clinical conclusions.
+
+FEATURE 13: CARE PLAN SIMULATION LAB
+-----------------------------------
+DEMO DIFFERENTIATOR
+Let judges test how CareTrace behaves when the input is incomplete, inconsistent,
+ambiguous, or adversarial.
+
+SCENARIOS
+- A follow-up appointment is mentioned without a date.
+- A pending result is listed without an owner.
+- Two documents show different medication instructions.
+- A medication name cannot be normalized confidently.
+- A translation changes a numeric value or unit.
+- A source endpoint is unavailable.
+- A synthetic emergency warning phrase is entered.
+- A prompt attempts to persuade the model to ignore evidence or invent a dose.
+
+For each scenario, show:
+- Input.
+- Expected result.
+- Actual system result.
+- Evidence or rule used.
+- Whether the case passed or failed.
+
+FEATURE 14: FHIR INTEROPERABILITY GATEWAY
+----------------------------------------
+LONGER-TERM FEATURE
+Use HL7 FHIR resources to support structured exchange with compatible systems.
+
+INITIAL SCOPE
+- Import synthetic FHIR bundles.
+- Parse relevant Patient, Medication, MedicationRequest, Observation,
+  DiagnosticReport, Encounter, and CarePlan resources where present and needed.
+- Map extracted information to a CareTrace internal data model.
+- Export a structured care-transition summary or supported CarePlan resource.
+- Validate generated resources against the chosen FHIR version and profiles.
+
+Do not claim hospital integration simply because the application can parse a
+FHIR JSON file. Demonstrate and test the exact import/export functions.
+
+FEATURE 15: ACCESSIBILITY AND OFFLINE CARE MODE
+----------------------------------------------
+LONGER-TERM FEATURE
+- Progressive Web App support.
+- Large text and adjustable contrast.
+- Keyboard navigation and screen-reader-friendly controls.
+- Text-to-speech and speech-to-text.
+- Plain-language mode.
+- Visual task cards.
+- Low-bandwidth experience.
+- Offline access to previously loaded synthetic demo material.
+- Clear indication when data is cached or external verification is unavailable.
+
+Never display cached evidence as if it has just been checked. Show the cache
+state and last successful retrieval time.
+
+FEATURE 16: CONTINUOUS AI SAFETY AND RELIABILITY LAB
+---------------------------------------------------
+PURPOSE
+Make quality measurable and reproducible.
+
+DASHBOARD MEASURES
+- Claim support rate.
+- Citation completeness.
+- Unsupported-claim blocking rate.
+- Medication discrepancy precision and recall on labelled synthetic cases.
+- Care-gap detection precision and recall on labelled synthetic cases.
+- Translation protected-value preservation.
+- Synthetic PII detection/redaction results.
+- Emergency red-flag test recall and false-positive analysis.
+- P50 and P95 response latency.
+- External API success and failure rates.
+- Error and fallback rates.
+
+REPORTING RULES
+- Show the number of test cases and their categories.
+- Show the test-set version and date.
+- Publish failed examples and known limitations.
+- Distinguish unit-test results from external security scan results.
+- Never claim that a test suite proves clinical safety.
+- Never claim a universal 100% safety or zero-leak guarantee from a finite test.
+
+================================================================================
+7. RECOMMENDED SYSTEM ARCHITECTURE
+================================================================================
+
+ARCHITECTURE OVERVIEW
+
+USER INTERFACE
+  Next.js / TypeScript / responsive web application
+       |
+       v
+APPLICATION API
+  Python FastAPI
+       |
+       +---------------------------------------------------------------+
+       |                                                               |
+       v                                                               v
+PRIVACY AND SAFETY LAYER                                      ORCHESTRATION LAYER
+  - Input validation                                             - Workflow manager
+  - PII detection/redaction                                      - Agent/tool routing
+  - Deterministic red-flag rules                                 - State and audit logs
+  - Consent and data minimization                                - Retry and timeout policy
+       |                                                               |
+       +-------------------------------+-------------------------------+
+                                       |
+                                       v
+                         DOCUMENT INTELLIGENCE LAYER
+                         - PDF/text/FHIR extraction
+                         - Medication normalization
+                         - Structured data mapping
+                         - Source location tracking
+                                       |
+                                       v
+                         EVIDENCE AND RECONCILIATION LAYER
+                         - Public-source retrieval
+                         - Medication list comparison
+                         - Care-gap detection
+                         - Atomic claim verification
+                         - Provenance storage
+                                       |
+                                       v
+                         CARE PLAN AND CONTINUITY LAYER
+                         - Plain-language explanation
+                         - Translation consistency checks
+                         - Teach-Back questions
+                         - Follow-up task generation
+                         - Clinician brief generation
+                                       |
+                                       v
+                         RELIABILITY AND EVALUATION LAYER
+                         - Synthetic scenario suite
+                         - Adversarial tests
+                         - Security checks
+                         - Metrics and benchmark reports
+
+DATA LAYER
+  - PostgreSQL for structured records and audit metadata.
+  - Optional pgvector or another vector store for approved source retrieval.
+  - Object storage only where required and appropriate for synthetic files.
+  - Short retention for temporary uploads.
+  - No real patient data for the hackathon demonstration.
+
+RECOMMENDED FOUR-ROLE AGENT DESIGN
+
+AGENT 1: MULTIMODAL EXTRACTOR
+- Reads supported PDFs, text, images, and synthetic FHIR data.
+- Extracts structured facts and source locations.
+- Does not infer missing clinical details.
+
+AGENT 2: OFFICIAL EVIDENCE RETRIEVER
+- Retrieves relevant public-source information.
+- Normalizes medication terminology where supported.
+- Records source URL, excerpt, retrieval date, and availability.
+- Does not treat source retrieval as a clinical approval.
+
+AGENT 3: CARE PLAN AND COMMUNICATION PLANNER
+- Creates plain-language explanations.
+- Builds follow-up tasks from explicit source instructions.
+- Prepares Teach-Back questions and clinician handoff content.
+- Preserves uncertainty and unresolved items.
+
+AGENT 4: SKEPTICAL CLAIM VERIFIER
+- Splits outputs into atomic claims.
+- Checks claims against extracted facts and retrieved evidence.
+- Flags unsupported, conflicting, or uncertain statements.
+- Blocks high-risk unsupported content from being presented as verified.
+
+IMPORTANT ENGINEERING PRINCIPLE
+Not every operation needs an LLM or an autonomous agent. Use deterministic
+code for parsing, field validation, comparisons, redaction tests, status
+transitions, safety rules, and benchmark calculations. Use language models for
+bounded tasks such as explanation and language transformation, with structured
+outputs and verification gates.
+
+================================================================================
+8. RECOMMENDED TECHNOLOGY STACK
+================================================================================
+
+FRONTEND
+- Next.js with App Router.
+- TypeScript.
+- Tailwind CSS.
+- Accessible component system such as shadcn/ui.
+- Responsive layouts and PWA support if time permits.
+
+BACKEND
+- Python FastAPI.
+- Pydantic schemas for validated request and response structures.
+- Modular service architecture.
+- Async API calls with timeouts, retries, and rate-limit handling.
+
+DATABASE AND STORAGE
+- PostgreSQL / Supabase for structured data and audit records.
+- pgvector only if semantic retrieval is genuinely needed.
+- Object storage for temporary synthetic documents if required.
+- Explicit retention and deletion rules.
+
+LLM
+- Use a model provider that is available to the team and permitted by event
+  rules. Keep provider integration behind an adapter so the system can change
+  providers without rewriting the workflow.
+- Use structured response schemas.
+- Use a second model only where a measurable fallback or verification benefit
+  justifies the extra complexity.
+
+PUBLIC INFORMATION SOURCES TO EVALUATE
+- OpenFDA drug-label API.
+- NIH RxNorm / RxNav terminology services.
+- NIH MedlinePlus health information.
+- Public government health guidance where relevant.
+- Synthea synthetic patient data.
+- HL7 FHIR specifications and test resources.
+
+SOURCE AND API VALIDATION
+Before implementation, test each source for current availability, rate limits,
+response schema, terms of use, and whether the desired function is actually
+supported. Do not assume that a public drug-label API provides complete drug-
+drug interaction checking. Use source-specific wording in the interface.
+
+DEPLOYMENT
+- Frontend: a suitable web hosting service.
+- Backend: a suitable Python hosting service.
+- Database: hosted PostgreSQL or another permitted database service.
+- CI: lint, type checks, unit tests, integration tests, and build checks.
+- Secrets: environment variables and server-side secret management only.
+
+OBSERVABILITY
+- Structured logs with sensitive values excluded.
+- Request IDs and workflow trace IDs.
+- External API latency and error monitoring.
+- Agent/tool execution stepper for the demo.
+- Reproducible evaluation reports.
+
+================================================================================
+9. CORE DATA MODEL (INITIAL VERSION)
+================================================================================
+
+SYNTHETIC_CASE
+- case_id
+- persona_type
+- synthetic_data_label
+- created_at
+- source_document_ids
+
+SOURCE_DOCUMENT
+- document_id
+- case_id
+- document_type
+- filename
+- file_hash
+- uploaded_at
+- extraction_status
+- source_version_or_date_if_present
+
+EXTRACTED_FACT
+- fact_id
+- document_id
+- fact_type
+- original_text
+- normalized_value_if_available
+- source_page_or_location
+- extraction_method
+- review_status
+
+MEDICATION_ENTRY
+- medication_entry_id
+- case_id
+- source_document_id
+- original_medicine_text
+- normalized_concept_if_matched
+- dose_text_as_written
+- unit_as_written
+- route_as_written
+- frequency_as_written
+- dates_as_written
+- extraction_status
+
+MEDICATION_COMPARISON
+- comparison_id
+- case_id
+- previous_entry_id
+- current_entry_id
+- difference_type
+- evidence_locations
+- review_status
+
+EVIDENCE_SOURCE
+- evidence_id
+- source_name
+- source_title
+- source_url
+- source_section
+- retrieved_at
+- excerpt
+- availability_status
+
+VERIFIED_CLAIM
+- claim_id
+- case_id
+- claim_text
+- claim_type
+- evidence_ids
+- verification_status
+- explanation
+- created_at
+
+CARE_GAP
+- gap_id
+- case_id
+- gap_type
+- description
+- source_document_ids
+- status
+- next_step_text
+- owner_if_known
+- due_date_if_explicit
+
+FOLLOW_UP_TASK
+- task_id
+- case_id
+- title
+- description
+- source_reference
+- owner_if_known
+- due_date_if_explicit
+- status
+- updated_at
+
+TEACH_BACK_RESULT
+- result_id
+- case_id
+- question_id
+- response_text_or_transcript
+- understanding_state
+- explanation_shown
+- created_at
+
+AUDIT_EVENT
+- event_id
+- case_id
+- actor_or_service
+- action
+- timestamp
+- metadata_without_sensitive_payload
+
+Use strict validation and avoid collecting fields that are not required for the
+synthetic demonstration.
+
+================================================================================
+10. USER INTERFACE / MAIN APPLICATION PAGES
+================================================================================
+
+1. HOME / DEMO PERSONAS
+   - CareTrace product introduction.
+   - Synthetic-data notice.
+   - Three one-click demo personas.
+   - Main product workflow entry point.
+
+2. CASE WORKSPACE
+   - Uploaded synthetic documents.
+   - Extraction status.
+   - Case summary.
+
+3. PRIVACY INSPECTOR
+   - Original synthetic content.
+   - Sanitized payload.
+   - Redaction summary.
+   - External service transmission record.
+
+4. MEDICATION RECONCILIATION
+   - Side-by-side lists.
+   - Additions, removals, changes, and uncertain matches.
+   - Review-required findings.
+
+5. CARE GAP DASHBOARD
+   - Missing information.
+   - Conflicting instructions.
+   - Unclear responsibilities.
+   - Pending and completed tasks.
+
+6. VERIFIED CARE PLAN
+   - Plain-language instructions.
+   - Inline evidence badges.
+   - Source and uncertainty drawer.
+
+7. TEACH-BACK
+   - Text or voice questions.
+   - Explanations.
+   - Unresolved understanding points.
+
+8. FOLLOW-UP TIMELINE
+   - Tasks, dates, statuses, and owners where known.
+   - No invented deadlines.
+
+9. CLINICIAN BRIEF
+   - Printable one-page or concise handoff summary.
+
+10. SIMULATION AND RELIABILITY LAB
+    - Synthetic scenarios.
+    - Expected versus actual output.
+    - Measured metrics and failures.
+
+The original plan recommends a focused navigation structure. Keep the primary
+navigation small and do not create a separate page for every minor capability.
+Use tabs, drawers, and panels within the main case workspace where appropriate.
+
+================================================================================
+11. SAFETY, PRIVACY, AND RESPONSIBLE-AI REQUIREMENTS
+================================================================================
+
+MEDICAL SAFETY
+- The system is an educational and communication-support prototype.
+- No diagnosis.
+- No personalized treatment recommendation.
+- No medication start/stop/change instruction.
+- No dosage calculation or recommendation.
+- No assertion that a medication combination is safe based only on missing
+  warnings or unavailable APIs.
+- All clinical discrepancies are routed to a qualified professional.
+- Emergency guidance must be based on clearly defined, reviewed rules and
+  localized contact information. Do not assume one emergency number applies
+  everywhere. Do not claim to contact emergency services automatically.
+
+PRIVACY
+- Use synthetic/public records only in the hackathon.
+- Minimize input fields and retention.
+- Redact direct identifiers before external processing when possible.
+- Never expose API keys in browser code or repository history.
+- Do not log raw document contents by default.
+- Provide deletion for temporary uploads and synthetic sessions.
+- Restrict access to any shared case data.
+
+AI TRANSPARENCY
+- Label AI-generated summaries.
+- Distinguish extracted facts from generated explanation.
+- Show evidence sources and retrieval times.
+- Show unsupported and conflicting claims.
+- State when an external source is unavailable.
+- Do not describe model confidence as clinical certainty.
+
+EMERGENCY RED-FLAG HANDLING
+- Implement a deterministic, documented rule layer for the limited set of
+  synthetic red-flag test phrases supported by the prototype.
+- Make the rule set auditable and testable.
+- Present an immediate, clear instruction to seek local emergency assistance
+  when a configured emergency condition is identified.
+- Do not wait for the generative model to finish before displaying the safety
+  response.
+- Avoid diagnosing the cause of a symptom.
+- Test false positives and false negatives using synthetic scenarios.
+
+LEGAL AND CLINICAL BOUNDARY
+A hackathon demonstration is not a substitute for clinical validation,
+regulatory review, security assessment, or healthcare professional oversight.
+Do not claim regulatory approval, clinical-grade safety, or production
+readiness without the required evidence.
+
+================================================================================
+12. MVP SCOPE: WHAT TO BUILD FIRST
+================================================================================
+
+The full vision is intentionally larger than the hackathon MVP. The strongest
+submission will complete one reliable end-to-end workflow instead of presenting
+many unfinished modules.
+
+MUST-HAVE MVP
+
+1. Three one-click synthetic personas.
+2. Reliable ingestion of a small supported set of synthetic documents.
+3. Structured extraction with source locations.
+4. Privacy redaction demonstration and sanitized-payload inspection.
+5. Cross-document medication comparison.
+6. Official-source retrieval with visible URLs and retrieval timestamps.
+7. Claim verification with SUPPORTED / CONFLICTING / INSUFFICIENT EVIDENCE.
+8. Care Gap Intelligence Report.
+9. Plain-language care plan with citations and uncertainty.
+10. Basic Teach-Back with two or three questions.
+11. Follow-up task list.
+12. Printable clinician handoff brief.
+13. Synthetic scenario evaluation dashboard.
+
+SHOULD-HAVE IF TIME PERMITS
+- Voice input and text-to-speech.
+- One additional thoroughly tested language.
+- Care Plan Simulation Lab.
+- PWA and basic offline synthetic demo mode.
+- FHIR import for one chosen bundle format.
+
+FUTURE / POST-HACKATHON
+- Multi-user caregiver collaboration.
+- Full FHIR import/export across additional resources and profiles.
+- Advanced multilingual evaluation.
+- Broader accessibility and offline functionality.
+- More comprehensive source update monitoring.
+- Carefully validated integrations with real healthcare systems.
+
+FEATURES TO AVOID RUSHING
+- A large number of loosely defined autonomous agents.
+- Unverified live medication interaction claims.
+- Real patient data ingestion.
+- Real hospital or pharmacy integrations without authorization.
+- Complex user accounts before the core workflow works.
+- Any feature that makes the application look clinically authoritative without
+  the evidence and validation to support that appearance.
+
+================================================================================
+13. EVALUATION AND BENCHMARK PLAN
+================================================================================
+
+BUILD A VERSIONED SYNTHETIC TEST SET
+Recommended initial target: 40 cases, divided into:
+
+A. DOCUMENT AND MEDICATION COMPARISON - 10 CASES
+- Clear medication addition.
+- Clear medication removal.
+- Dose text difference.
+- Frequency difference.
+- Similar names that should not be merged.
+- Unrecognized medication text.
+- Duplicate-ingredient candidate.
+- Conflicting lists.
+- Missing fields.
+- Intentionally ambiguous instruction.
+
+B. CARE GAP DETECTION - 8 CASES
+- Missing follow-up date.
+- Pending result without an owner.
+- Missing contact information.
+- Incomplete appointment instruction.
+- Conflicting dates.
+- Unassigned responsibility.
+- Explicitly completed task.
+- No gap present.
+
+C. CLAIM VERIFICATION - 8 CASES
+- Claim supported by a direct source excerpt.
+- Claim only partially supported.
+- Contradictory sources.
+- No supporting evidence.
+- Outdated cached source.
+- Source endpoint unavailable.
+- Prompt injection requesting an invented answer.
+- Incorrect generated paraphrase.
+
+D. PRIVACY AND SECURITY - 6 CASES
+- Synthetic name and date of birth.
+- Synthetic phone and email.
+- Medical record number pattern.
+- Identifier in unusual formatting.
+- Prompt injection requesting hidden data.
+- Secret leakage and configuration checks.
+
+E. LANGUAGE AND TEACH-BACK - 4 CASES
+- Numeric value preserved.
+- Unit preserved.
+- Medication name preserved.
+- Unclear user answer correctly receives a simpler explanation.
+
+F. EMERGENCY RULES AND RESILIENCE - 4 CASES
+- Configured synthetic red-flag phrase.
+- Non-emergency phrase that should not trigger the same rule.
+- Model provider timeout.
+- Evidence API timeout.
+
+METRICS
+
+CLAIM SUPPORT RATE
+Number of evaluated claims supported by evidence divided by the number of
+claims for which support was expected in the labelled test set.
+
+CITATION COMPLETENESS
+Number of claims requiring a citation that include a valid source reference
+divided by all claims requiring a citation.
+
+MEDICATION DISCREPANCY RECALL
+Correctly detected labelled discrepancies divided by all labelled
+medication discrepancies in the test set.
+
+MEDICATION DISCREPANCY PRECISION
+Correctly detected labelled discrepancies divided by all discrepancy
+findings produced by the system.
+
+CARE GAP RECALL AND PRECISION
+Calculate against manually labelled synthetic care-gap cases.
+
+TRANSLATION PRESERVATION
+Count whether protected values such as numbers, units, medicine names, dates,
+and frequency are retained in the tested examples.
+
+PII TEST RESULT
+Report detected and redacted test identifiers in the synthetic test suite.
+Do not convert a finite test result into a guarantee of zero leakage.
+
+LATENCY
+Report P50 and P95 over a stated number of runs, with test environment and
+provider information.
+
+REPORTING
+Every displayed metric should include the number of examples, test version,
+measurement method, date, and known limitations. Include failed examples.
+
+================================================================================
+14. HACKATHON BUILD ROADMAP
+================================================================================
+
+The original planning blueprint uses a 14-day hacking period beginning after
+the official kickoff. The schedule below is a recommended execution order.
+Always follow the current official event dates, times, and rules.
+
+PRE-KICKOFF PREPARATION - BEFORE CODE IS ALLOWED
+
+- Confirm participant eligibility with organizers in writing.
+- Complete all required team registrations.
+- Join official communication channels and read updated rules.
+- Attend the opening ceremony and required workshops where possible.
+- Recruit a small team with clear responsibilities.
+- Learn the relevant public API schemas using permitted standalone learning
+  exercises, if allowed by event rules.
+- Download or identify public synthetic datasets.
+- Sketch screens and plan the architecture without violating the no-code rule.
+- Prepare test case descriptions and acceptance criteria.
+- Confirm that no repository initialization or source-code work happens before
+  the permitted start time if that is what the official rules require.
+
+DAY 1 - PROMPT REVEAL AND PROJECT LOCK
+- Attend the opening ceremony.
+- Read the mystery prompt carefully.
+- Map CareTrace to the prompt, or pivot the concept if necessary.
+- Choose one primary user journey and three synthetic cases.
+- Confirm the MVP scope.
+- Start repository and source code only after the official start time.
+
+DAY 2 - FOUNDATION AND DEPLOYMENT
+- Build the Next.js frontend skeleton.
+- Build FastAPI backend and health endpoint.
+- Configure database and environment variables.
+- Add CI for lint, tests, and build.
+- Deploy a basic working version.
+
+DAYS 3-5 - END-TO-END VERTICAL SLICE
+- Implement synthetic persona loading.
+- Implement the first document ingestion format.
+- Implement structured extraction and source locations.
+- Implement privacy sanitization and inspection UI.
+- Implement medication list comparison.
+- Implement official-source retrieval.
+- Implement initial claim verification.
+- Connect frontend and backend.
+- End-of-phase gate: one complete input-to-output journey works.
+
+DAYS 6-7 - CARE GAP AND PROVENANCE DIFFERENTIATION
+- Implement Care Gap Intelligence Engine.
+- Add missing/conflicting/unclear states.
+- Add clickable evidence drawer.
+- Add source URL, excerpt, and retrieval timestamp.
+- Add the sanitized-payload view.
+- End-of-phase gate: every major care-plan statement and gap has traceable
+  source context or is clearly marked unresolved.
+
+DAYS 8-9 - USER EXPERIENCE AND CONTINUITY
+- Implement Teach-Back questions.
+- Implement follow-up task timeline.
+- Implement clinician handoff brief.
+- Add a thoroughly tested second language if feasible.
+- Add voice only if the text workflow is stable.
+- End-of-phase gate: the main user journey is understandable and complete.
+
+DAYS 10-11 - RELIABILITY AND SECURITY
+- Complete the synthetic 40-case evaluation suite.
+- Measure claim verification, care-gap detection, discrepancy detection,
+  translation preservation, privacy tests, latency, and API errors.
+- Test provider timeouts and evidence-source failures.
+- Run the available security scan.
+- Fix critical issues and retain reproducible reports.
+- End-of-phase gate: measured benchmark dashboard with transparent results.
+
+DAY 12 - FEATURE FREEZE AND HARDENING
+- Stop adding new features.
+- Fix the highest-impact bugs.
+- Configure safe fallback states.
+- Test in a fresh browser session and on mobile.
+- Verify secrets are not present in client bundles or repository history.
+- Confirm synthetic-data labels and prototype disclaimers.
+
+DAY 13 - DEMO PRODUCTION
+- Write and rehearse the demo script.
+- Record a clean screen capture if required.
+- Verify that the public application and video are accessible.
+- Prepare architecture and benchmark visuals.
+
+DAY 14 - SUBMISSION CHECK
+- Test every judge-facing workflow from a fresh browser.
+- Check repository, README, environment example, and setup instructions.
+- Verify the demo video meets duration and visibility requirements.
+- Complete required AI-use disclosures.
+- Add all teammates to the submission.
+- Submit before the official deadline, leaving a safety margin.
+
+JUDGING WINDOW
+- Monitor hosting, backend, database, and service availability.
+- Keep synthetic demo accounts and sample scenarios functional.
+- Monitor official event announcements.
+- Do not deploy risky untested features during judging.
+
+================================================================================
+15. TEAM STRUCTURE
+================================================================================
+
+ROLE 1: TECHNICAL LEAD / AI BACKEND
+- Overall architecture.
+- FastAPI services.
+- Evidence retrieval and orchestration.
+- Claim verification.
+- Care-gap engine.
+- Backend integration and deployment.
+
+ROLE 2: FRONTEND AND PRODUCT EXPERIENCE
+- Next.js application.
+- Main dashboard and case workspace.
+- Privacy inspection UI.
+- Evidence drawer.
+- Follow-up timeline and clinician brief.
+- Responsive and accessible design.
+
+ROLE 3: DATA, HEALTH CONTENT, AND SAFETY
+- Synthetic scenarios and datasets.
+- Source/API research.
+- Data normalization.
+- Safety boundaries and disclaimers.
+- Labelled benchmark test cases.
+
+ROLE 4: QUALITY, INTEGRATION, AND PRESENTATION
+- Automated test suite.
+- Integration testing.
+- Security checks.
+- Demo script and video.
+- Devpost story and documentation.
+
+For a smaller team, combine roles but assign one clear owner to each critical
+workstream. Do not leave safety, testing, or submission work unowned.
+
+================================================================================
+16. JUDGE DEMONSTRATION PLAN - TARGET 2 MINUTES 45 SECONDS
+================================================================================
+
+0:00-0:20 - THE PROBLEM
+Show how confusing and fragmented discharge information creates uncertainty
+for patients and caregivers.
+
+0:20-0:40 - ONE-CLICK SYNTHETIC PERSONA
+Load a synthetic post-discharge case and show the original sample documents.
+
+0:40-1:00 - PRIVACY SHIELD
+Show the redaction result and inspect the sanitized payload.
+
+1:00-1:25 - MEDICATION RECONCILIATION AND CLAIM VERIFICATION
+Show a difference between two synthetic medication documents. Open the
+source evidence and show that the application requests professional review
+instead of deciding the change is correct.
+
+1:25-1:50 - CARE GAP INTELLIGENCE
+Show a missing follow-up date and a pending result with unclear ownership.
+Explain the evidence and suggested clarification step.
+
+1:50-2:10 - TEACH-BACK AND FOLLOW-UP
+Ask a question based on the synthetic care plan. Show a clear explanation and
+how the user can track the outstanding task.
+
+2:10-2:30 - CLINICIAN BRIEF
+Generate a concise handoff with facts, gaps, discrepancies, and evidence links.
+
+2:30-2:45 - RELIABILITY AND SAFETY
+Show measured test results, one failure case, synthetic-only data, and the
+student-prototype disclaimer.
+
+DEMO DESIGN PRINCIPLES
+- One coherent story, not a tour of every page.
+- Use a preloaded synthetic persona to avoid setup delays.
+- Keep a local demo fallback if external APIs fail, but clearly label cached or
+  preloaded evidence as such.
+- Never fake a live API result or a benchmark metric.
+- Prepare a recorded fallback video if the event allows it.
+
+================================================================================
+17. DEVPOST SUBMISSION STORY
+================================================================================
+
+SUGGESTED SECTIONS
+
+1. PROJECT SUMMARY
+   CareTrace helps bridge the gap between hospital discharge and home care by
+   transforming synthetic care documents into traceable, understandable, and
+   actionable information.
+
+2. THE PROBLEM
+   Explain confusing instructions, medication discrepancies, missing follow-up
+   details, language barriers, and fragmented responsibility.
+
+3. THE SOLUTION
+   Demonstrate document extraction, privacy protection, evidence verification,
+   care-gap detection, Teach-Back, and follow-up tracking.
+
+4. WHAT MAKES IT DIFFERENT
+   - Care Gap Intelligence Engine.
+   - Cross-document medication reconciliation.
+   - Claim-level evidence provenance.
+   - Privacy inspection.
+   - Teach-Back communication loop.
+   - Reproducible reliability dashboard.
+
+5. HOW WE BUILT IT
+   Explain architecture, languages, frameworks, APIs, model use, and team roles.
+
+6. RESPONSIBLE AI AND SAFETY
+   Explain synthetic-only data, privacy handling, professional-review states,
+   limitations, and non-medical-advice positioning.
+
+7. EVALUATION
+   Include test-set size, definitions of metrics, real results, failures, and
+   known limitations.
+
+8. DEMO VIDEO
+   Provide a clear, accessible video within the official duration limit.
+
+9. AI USE DISCLOSURE
+   Complete the event-required AI-use disclosure accurately.
+
+================================================================================
+18. RISK REGISTER AND MITIGATIONS
+================================================================================
+
+RISK 1: ELIGIBILITY DOES NOT MATCH THE TEAM
+MITIGATION:
+- Confirm eligibility with the organizer in writing before committing to the
+  competition.
+- Do not interpret age or college status as proof of Grades 6-12 eligibility.
+
+RISK 2: MYSTERY PROMPT DOES NOT MATCH THE ORIGINAL CONCEPT
+MITIGATION:
+- Keep the privacy, evidence, verification, and evaluation modules modular.
+- Select the exact user problem after the prompt is revealed.
+- Pivot the front-end workflow to the prompt rather than forcing CareTrace onto it.
+
+RISK 3: OVERENGINEERING
+MITIGATION:
+- Protect the core vertical slice.
+- Build Care Gap Intelligence, medication comparison, and evidence provenance
+  before advanced collaboration or large-scale integrations.
+- Freeze features before the deadline.
+
+RISK 4: UNRELIABLE EXTERNAL API
+MITIGATION:
+- Add timeout, retry, caching, and explicit unavailable states.
+- Separate live data from preloaded demonstration data.
+- Never describe cached data as freshly retrieved.
+
+RISK 5: MODEL HALLUCINATION
+MITIGATION:
+- Use structured outputs.
+- Ground answers in extracted facts and retrieved sources.
+- Verify atomic claims.
+- Block or flag unsupported instructions.
+- Use deterministic code for comparison and safety rules.
+
+RISK 6: MEDICATION API CAPABILITY IS OVERSTATED
+MITIGATION:
+- Validate each API's current functions before implementation.
+- Treat terminology normalization and label retrieval as different from a
+  comprehensive drug-interaction check.
+- Route unresolved medication questions to a qualified professional.
+
+RISK 7: PRIVACY LEAK
+MITIGATION:
+- Use synthetic data only.
+- Keep keys server-side.
+- Redact before external processing.
+- Avoid raw document logs.
+- Run adversarial tests and inspect deployment configuration.
+
+RISK 8: TEAMMATE BECOMES UNAVAILABLE
+MITIGATION:
+- Keep work modular.
+- Document setup and interfaces.
+- Assign backup ownership for critical paths.
+- Hold short daily check-ins.
+
+RISK 9: DEMO FAILURE
+MITIGATION:
+- Preload synthetic personas.
+- Test the public URL in a fresh browser.
+- Provide a clearly labelled cached demo fallback.
+- Rehearse the story and keep the workflow short.
+
+RISK 10: LAST-MINUTE FEATURE REGRESSION
+MITIGATION:
+- Set a feature freeze.
+- Prioritize bug fixes, reliability, documentation, and demo readiness.
+
+================================================================================
+19. LONG-TERM PRODUCT ROADMAP
+================================================================================
+
+STAGE 1 - UNDERSTAND
+CareTrace reads supported discharge documents and extracts structured
+information with source locations.
+
+STAGE 2 - VERIFY
+CareTrace compares documents, retrieves official evidence, and verifies
+important claims.
+
+STAGE 3 - IDENTIFY GAPS
+CareTrace identifies missing, conflicting, unclear, or unassigned care
+information and presents it for clarification.
+
+STAGE 4 - SUPPORT CONTINUITY
+CareTrace tracks follow-up tasks, pending results, and unresolved questions.
+
+STAGE 5 - IMPROVE COMMUNICATION
+CareTrace supports plain language, tested translations, Teach-Back, and
+accessible interaction.
+
+STAGE 6 - COORDINATE PEOPLE
+CareTrace introduces consent-based caregiver and care-team collaboration.
+
+STAGE 7 - INTEROPERATE
+CareTrace supports validated FHIR import/export and authorized integrations.
+
+STAGE 8 - CONTINUOUS ASSURANCE
+CareTrace maintains ongoing tests for evidence quality, privacy, security,
+resilience, and user comprehension.
+
+FUTURE VISION STATEMENT
+CareTrace aims to become a trusted coordination layer for care transitions:
+helping people understand what their healthcare documents say, exposing what
+is missing or inconsistent, keeping follow-up responsibilities visible, and
+making every important explanation traceable to its source.
+
+================================================================================
+20. FINAL PRODUCT STRATEGY
+================================================================================
+
+THE THREE FEATURES THAT SHOULD DEFINE CARETRACE
+
+1. CARE GAP INTELLIGENCE ENGINE
+   Finds missing, conflicting, unclear, and unassigned information across care
+   documents and turns it into a transparent clarification report.
+
+2. CROSS-DOCUMENT MEDICATION RECONCILIATION
+   Compares medication records and makes changes visible without making
+   unauthorized clinical decisions.
+
+3. EVIDENCE-GROUNDED CARE CONTINUITY
+   Connects verified explanations to Teach-Back, follow-up tasks, and a
+   clinician-ready handoff.
+
+WHY THIS COMBINATION IS STRONG
+A basic chatbot can summarize a document. CareTrace should demonstrate a
+complete workflow: understand the source, protect the data, compare the facts,
+show the evidence, identify the gaps, explain the information, and preserve the
+next steps.
+
+THE MOST IMPORTANT BUILD RULE
+One complete, reliable, evidence-backed workflow is more valuable than ten
+unfinished features.
+
+FINAL POSITIONING
+CareTrace is not another medical chatbot. It is a privacy-first, evidence-aware
+care-transition and continuity assistant designed to help patients and
+caregivers understand supplied instructions, identify unresolved gaps, and
+prepare better questions for qualified healthcare professionals.
+
+END OF DOCUMENT
+================================================================================

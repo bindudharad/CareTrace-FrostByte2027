@@ -1,0 +1,1 @@
+"""CareTrace FastAPI Backend Package."""

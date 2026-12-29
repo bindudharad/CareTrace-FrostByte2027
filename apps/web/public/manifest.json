@@ -1,0 +1,10 @@
+{
+  "name": "CareTrace 2.0 — Hospital-to-Home Care Copilot",
+  "short_name": "CareTrace",
+  "description": "Privacy-first, claim-verified multilingual care-transition & medication safety copilot (100% synthetic student prototype).",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6f9fb",
+  "theme_color": "#0d9488",
+  "icons": []
+}
